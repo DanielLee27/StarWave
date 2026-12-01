@@ -1,0 +1,19 @@
+# data and model artefacts (re-creatable)
+data/
+checkpoints/
+*.pt
+*.npz
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+.ipynb_checkpoints/
+
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "starpulse"
+version = "0.1.0"
+description = "Honest asteroseismology from short observations: calibrated nu_max / Delta_nu estimates with abstention."
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "scipy",
+    "astropy",
+    "lightkurve",
+    "astroquery",
+    "torch",
+    "matplotlib",
+    "pandas",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+app = ["fastapi", "uvicorn[standard]", "httpx"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["network: needs internet access to MAST/VizieR (deselect with -m 'not network')"]

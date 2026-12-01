@@ -1,0 +1,118 @@
+{
+  "note": "synthetic-only sanity check; not a result on real stars",
+  "n_members": 5,
+  "eval_seed": 424242,
+  "provisional_abstain_dnu_rel_sigma": 0.05,
+  "per_length": [
+    {
+      "obs_days": 27,
+      "n_stars": 500,
+      "numax": {
+        "median_abs_rel_err": 0.048556625843048096,
+        "median_rel_sigma": 0.07315030694007874,
+        "coverage68": 0.692,
+        "coverage95": 0.936,
+        "median_aleatoric": 0.07240404933691025,
+        "median_epistemic": 0.008512979373335838
+      },
+      "dnu": {
+        "median_abs_rel_err": 0.038263022899627686,
+        "median_rel_sigma": 0.08114631474018097,
+        "coverage68": 0.726,
+        "coverage95": 0.934,
+        "median_aleatoric": 0.08043089509010315,
+        "median_epistemic": 0.009357799775898457
+      },
+      "dnu_prior_only_median_abs_rel_err": 0.03940749168395996,
+      "fraction_dnu_sigma_above_provisional_threshold": 0.722
+    },
+    {
+      "obs_days": 54,
+      "n_stars": 500,
+      "numax": {
+        "median_abs_rel_err": 0.03221568465232849,
+        "median_rel_sigma": 0.05814018100500107,
+        "coverage68": 0.708,
+        "coverage95": 0.976,
+        "median_aleatoric": 0.057550713419914246,
+        "median_epistemic": 0.007293371018022299
+      },
+      "dnu": {
+        "median_abs_rel_err": 0.02129840850830078,
+        "median_rel_sigma": 0.06096041947603226,
+        "coverage68": 0.798,
+        "coverage95": 0.96,
+        "median_aleatoric": 0.06002722680568695,
+        "median_epistemic": 0.008210409432649612
+      },
+      "dnu_prior_only_median_abs_rel_err": 0.03775915503501892,
+      "fraction_dnu_sigma_above_provisional_threshold": 0.544
+    },
+    {
+      "obs_days": 80,
+      "n_stars": 500,
+      "numax": {
+        "median_abs_rel_err": 0.028083503246307373,
+        "median_rel_sigma": 0.044306982308626175,
+        "coverage68": 0.728,
+        "coverage95": 0.958,
+        "median_aleatoric": 0.04391268268227577,
+        "median_epistemic": 0.006912007927894592
+      },
+      "dnu": {
+        "median_abs_rel_err": 0.01600503921508789,
+        "median_rel_sigma": 0.03966590389609337,
+        "coverage68": 0.78,
+        "coverage95": 0.966,
+        "median_aleatoric": 0.039072416722774506,
+        "median_epistemic": 0.006986587308347225
+      },
+      "dnu_prior_only_median_abs_rel_err": 0.03743502497673035,
+      "fraction_dnu_sigma_above_provisional_threshold": 0.422
+    },
+    {
+      "obs_days": 180,
+      "n_stars": 500,
+      "numax": {
+        "median_abs_rel_err": 0.020975828170776367,
+        "median_rel_sigma": 0.03132998198270798,
+        "coverage68": 0.742,
+        "coverage95": 0.962,
+        "median_aleatoric": 0.030804267153143883,
+        "median_epistemic": 0.005875353701412678
+      },
+      "dnu": {
+        "median_abs_rel_err": 0.008102118968963623,
+        "median_rel_sigma": 0.017049428075551987,
+        "coverage68": 0.824,
+        "coverage95": 0.98,
+        "median_aleatoric": 0.015985332429409027,
+        "median_epistemic": 0.005194326862692833
+      },
+      "dnu_prior_only_median_abs_rel_err": 0.040782541036605835,
+      "fraction_dnu_sigma_above_provisional_threshold": 0.222
+    },
+    {
+      "obs_days": 365,
+      "n_stars": 500,
+      "numax": {
+        "median_abs_rel_err": 0.016160666942596436,
+        "median_rel_sigma": 0.025680765509605408,
+        "coverage68": 0.746,
+        "coverage95": 0.97,
+        "median_aleatoric": 0.025099899619817734,
+        "median_epistemic": 0.005644976161420345
+      },
+      "dnu": {
+        "median_abs_rel_err": 0.00533527135848999,
+        "median_rel_sigma": 0.01105969212949276,
+        "coverage68": 0.842,
+        "coverage95": 0.99,
+        "median_aleatoric": 0.009928761050105095,
+        "median_epistemic": 0.00465016346424818
+      },
+      "dnu_prior_only_median_abs_rel_err": 0.04187646508216858,
+      "fraction_dnu_sigma_above_provisional_threshold": 0.142
+    }
+  ]
+}

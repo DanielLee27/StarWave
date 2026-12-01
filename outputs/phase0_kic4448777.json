@@ -1,0 +1,33 @@
+{
+  "kic": 4448777,
+  "quarters": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "n_points": 16797,
+  "span_days": 368.39731334534736,
+  "detrend": "Gaussian running mean, sigma = 2.0 days, per quarter",
+  "bin_width_uhz": 0.03141562579351521,
+  "nyquist_uhz": 283.2116656017908,
+  "variance_ppm2": 47684.102350269706,
+  "psd_integral_ppm2": 47680.85371469172,
+  "lightkurve": {
+    "detected": true,
+    "numax": 219.5,
+    "dnu": 16.90543490039334,
+    "reason": null
+  },
+  "catalog": {
+    "numax": 220.89,
+    "numax_err": 0.94,
+    "dnu": 17.005,
+    "dnu_err": 0.036,
+    "teff": 5044.0,
+    "teff_err": 149.0,
+    "mass_nocor": 1.19,
+    "radius_nocor": 4.22
+  },
+  "catalog_source": "Yu et al. 2018, ApJS 236, 42 (VizieR J/ApJS/236/42/giants)"
+}

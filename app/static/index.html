@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StarPulse</title>
+  <meta name="description" content="Drag the observation length and watch how well a neural network can measure a red giant's oscillations, and when it declines to answer.">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    // Apply a saved theme before first paint.
+    try {
+      var saved = localStorage.getItem("starpulse-theme");
+      if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip" href="#spectrum-figure">Skip to the spectrum</a>
+
+  <header class="masthead">
+    <div class="masthead-text">
+      <div>
+        <p class="wordmark">StarPulse</p>
+        <h1>How long must you watch a star before you can weigh it?</h1>
+      </div>
+      <p class="lede">
+        A red giant rings like a bell. In the spectrum of its flicker the ringing is a comb of
+        evenly spaced peaks under a hump: the hump sits at <span class="q">ν<sub>max</sub></span>,
+        the teeth are <span class="q">Δν</span> apart, and together they give the star's mass and radius.
+        Shorten the observation and the comb blurs. The network below reads it anyway, says how sure
+        it is, and declines when the data cannot support an answer.
+      </p>
+    </div>
+    <button type="button" class="quiet-button" id="theme-toggle" aria-pressed="false">Dark plate</button>
+  </header>
+
+  <div class="notice" id="server-notice" role="alert" hidden>
+    <p><strong>The page can't reach the StarPulse server.</strong>
+      Start it from the project folder with <code>scripts\run_app.ps1</code>, then try again.</p>
+    <button type="button" class="quiet-button" id="retry">Try again</button>
+  </div>
+
+  <main class="layout">
+    <section class="observe" aria-labelledby="spectrum-title">
+      <figure class="plate" id="spectrum-figure">
+        <div class="plate-head">
+          <h2 id="spectrum-title">Power spectrum</h2>
+          <div class="segmented" role="group" aria-label="Frequency range">
+            <button type="button" id="view-whole" aria-pressed="true">Whole spectrum</button>
+            <button type="button" id="view-zoom" aria-pressed="false">Oscillations</button>
+          </div>
+          <p class="readout" id="spectrum-readout" aria-live="off">Point at the spectrum to read it.</p>
+        </div>
+        <div class="canvas-wrap" id="spectrum-wrap">
+          <canvas id="spectrum" tabindex="0" role="img"
+            aria-label="Power spectrum of the simulated star. Use the left and right arrow keys to read values."></canvas>
+        </div>
+        <ul class="legend" aria-label="Legend">
+          <li><span class="key key-data"></span>observed</li>
+          <li><span class="key key-model"></span>true spectrum, without noise</li>
+          <li><span class="key key-truth"></span>true peaks</li>
+          <li id="legend-estimate"><span class="key key-estimate"></span><span id="legend-estimate-text">network: <span class="q">ν<sub>max</sub></span> with 68% and 95% bands, <span class="q">Δν</span> ruler</span></li>
+        </ul>
+      </figure>
+
+      <div class="scrubber" id="scrubber">
+        <div class="scrubber-head">
+          <label for="obs-range">Watched for <output id="obs-out" for="obs-range">27 days</output></label>
+          <button type="button" class="quiet-button" id="play">Keep watching for a year</button>
+        </div>
+        <div class="scrubber-track">
+          <input type="range" id="obs-range" min="0" max="1000" step="1" value="0"
+                 aria-describedby="obs-facts">
+          <div class="stops" id="obs-stops"></div>
+        </div>
+        <p class="facts" id="obs-facts">
+          <span>Frequency bins <b id="fact-bin">0.43</b> μHz wide</span>
+          <span><b id="fact-bpd">9</b> bins across one <span class="q">Δν</span></span>
+          <span id="fact-mission">one TESS sector</span>
+        </p>
+      </div>
+
+      <div class="lower">
+        <figure class="plate echelle-plate">
+          <div class="plate-head">
+            <h2>The comb, folded</h2>
+            <div class="segmented" role="group" aria-label="Spacing used for folding">
+              <button type="button" id="fold-est" aria-pressed="true">Fold on the <span id="fold-who">network</span>'s <span class="q">Δν</span></button>
+              <button type="button" id="fold-true" aria-pressed="false">Fold on the true <span class="q">Δν</span></button>
+            </div>
+          </div>
+          <div class="canvas-wrap echelle-wrap" id="echelle-wrap">
+            <canvas id="echelle" role="img" aria-label="Echelle diagram: the spectrum around nu max cut into pieces one spacing long and stacked."></canvas>
+          </div>
+          <figcaption id="echelle-caption">
+            The spectrum near <span class="q">ν<sub>max</sub></span> is cut into pieces one <span class="q">Δν</span> long and
+            stacked. With the right spacing the peaks line up in three vertical ridges. A wrong spacing tilts them;
+            a short observation smears them.
+          </figcaption>
+        </figure>
+
+        <form class="star" id="star-form" aria-labelledby="star-title" onsubmit="return false">
+          <h2 id="star-title">The star</h2>
+          <div class="presets" role="group" aria-label="Example stars">
+            <button type="button" class="quiet-button" data-preset="clear">Clear ringing</button>
+            <button type="button" class="quiet-button" data-preset="faint">Faint and noisy</button>
+            <button type="button" class="quiet-button" data-preset="slow">Slow, large giant</button>
+          </div>
+
+          <div class="field">
+            <label for="c-numax"><span class="q">ν<sub>max</sub></span>, where it rings loudest</label>
+            <output id="o-numax" for="c-numax"></output>
+            <input type="range" id="c-numax" min="0" max="1000" step="1">
+          </div>
+          <div class="field">
+            <label for="c-dnu"><span class="q">Δν</span>, the spacing of the comb</label>
+            <output id="o-dnu" for="c-dnu"></output>
+            <input type="range" id="c-dnu" min="-15" max="15" step="0.5" value="0">
+          </div>
+          <div class="field">
+            <label for="c-snr">Peak height above the background</label>
+            <output id="o-snr" for="c-snr"></output>
+            <input type="range" id="c-snr" min="0" max="1000" step="1">
+          </div>
+          <div class="field">
+            <label for="c-white">Photon noise</label>
+            <output id="o-white" for="c-white"></output>
+            <input type="range" id="c-white" min="0" max="1000" step="1">
+          </div>
+          <div class="field">
+            <label for="c-linewidth">Width of each peak</label>
+            <output id="o-linewidth" for="c-linewidth"></output>
+            <input type="range" id="c-linewidth" min="0.05" max="0.4" step="0.01">
+          </div>
+          <div class="field">
+            <label for="c-teff">Surface temperature</label>
+            <output id="o-teff" for="c-teff"></output>
+            <input type="range" id="c-teff" min="4000" max="5400" step="50">
+          </div>
+          <div class="star-actions">
+            <button type="button" class="solid-button" id="new-noise">Draw new noise</button>
+            <span class="hint" id="noise-hint">Same star, noise realisation 1</span>
+          </div>
+        </form>
+      </div>
+
+      <figure class="plate sweep">
+        <div class="plate-head">
+          <h2>The same star at every length</h2>
+        </div>
+        <div id="sweep-chart" class="sweep-chart"></div>
+        <ul class="legend" aria-label="Legend">
+          <li><span class="key key-sweep-net"></span><span><span id="sweep-who">network</span>'s stated 1σ uncertainty</span></li>
+          <li><span class="key key-sweep-abstain"></span>abstains</li>
+          <li><span class="key key-crb"></span>Cramér–Rao limit</li>
+        </ul>
+        <figcaption>
+          How sure the estimate is after 27, 54, 80, 180 and 365 days of this star and this noise, against
+          the best any unbiased method could do. Select a length to jump to it.
+        </figcaption>
+      </figure>
+    </section>
+
+    <aside class="reading" aria-labelledby="reading-title">
+      <div class="notice-placeholder" id="placeholder-notice" role="status" hidden>
+        <p id="placeholder-text"></p>
+      </div>
+      <h2 id="reading-title">What the network reads</h2>
+      <p class="verdict" id="verdict" aria-live="polite">Waiting for the first spectrum.</p>
+
+      <div class="quantity" id="q-numax">
+        <div class="quantity-head">
+          <h3><span class="q">ν<sub>max</sub></span></h3>
+          <p class="value" id="v-numax">–</p>
+          <p class="truth" id="t-numax"></p>
+        </div>
+        <div class="strip" id="s-numax"></div>
+      </div>
+
+      <div class="quantity" id="q-dnu">
+        <div class="quantity-head">
+          <h3><span class="q">Δν</span></h3>
+          <p class="value" id="v-dnu">–</p>
+          <p class="truth" id="t-dnu"></p>
+        </div>
+        <div class="strip" id="s-dnu"></div>
+      </div>
+
+      <ul class="legend strip-legend" aria-label="How to read the bars">
+        <li><span class="key key-band95"></span>95%</li>
+        <li><span class="key key-band68"></span>68%</li>
+        <li><span class="key key-member"></span>each ensemble member</li>
+        <li><span class="key key-truthline"></span>truth</li>
+        <li><span class="key key-crb"></span>Cramér–Rao limit</li>
+      </ul>
+
+      <div class="split" id="split">
+        <h3>Where the uncertainty comes from</h3>
+        <div id="split-rows"></div>
+        <p class="split-text" id="split-text"></p>
+      </div>
+
+      <div class="bound" id="bound">
+        <h3>Against the best possible</h3>
+        <p id="bound-text"></p>
+      </div>
+
+      <div class="weigh" id="weigh">
+        <h3>Mass and radius</h3>
+        <div class="weigh-body">
+          <svg id="disc" viewBox="0 0 120 120" role="img" aria-label="The star's size next to the Sun"></svg>
+          <dl>
+            <div><dt>Mass</dt><dd id="v-mass">–</dd><dd class="truth" id="t-mass"></dd></div>
+            <div><dt>Radius</dt><dd id="v-radius">–</dd><dd class="truth" id="t-radius"></dd></div>
+          </dl>
+        </div>
+        <p class="footnote" id="weigh-note"></p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="colophon">
+    <p>
+      Spectra come from the project's simulator: white noise, two granulation components and
+      Lorentzian modes at the asymptotic frequencies, with exponential noise in every bin.
+      Sampling is Kepler long cadence, so nothing above <span id="nyquist-out">283</span> μHz is visible.
+      Mass and radius use the scaling relations with solar references
+      <span class="q">ν<sub>max</sub></span> 3090 μHz, <span class="q">Δν</span> 135.1 μHz and 5777 K.
+    </p>
+  </footer>
+
+  <script src="/static/charts.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

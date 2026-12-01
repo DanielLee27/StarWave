@@ -1,0 +1,147 @@
+{
+  "n_stars_requested": 12,
+  "n_stars_processed": 11,
+  "stars_failed_to_download": [
+    {
+      "kic": 4284099,
+      "reason": "RuntimeError: KIC 4284099: no 4 consecutive quarters from Q2 on (available: [0, 1, 2, 3, 5, 7, 8, 9, 11, 12, 13, 15])"
+    }
+  ],
+  "n_chunks": 263,
+  "stars_per_split": {
+    "test": 2,
+    "train": 7,
+    "val": 2
+  },
+  "min_duty_cycle": 0.8,
+  "outlier_threshold": 0.1,
+  "baseline": "lightkurve seismology acf2d, default settings",
+  "note": "Baseline has no tunable parameter, so it is reported on all splits together.",
+  "download_and_psd_seconds": 224.3,
+  "baseline_seconds": 11.6,
+  "failure_reasons": {},
+  "by_obs_days": [
+    {
+      "obs_days": 27,
+      "n_stars": 11,
+      "n_chunks": 136,
+      "n_no_numax": 0,
+      "n_no_dnu": 0,
+      "failure_rate": 0.0,
+      "numax_median_abs_rel_err": 2.6321989529,
+      "dnu_median_abs_rel_err": 2.1746354895,
+      "numax_bad_rate": 0.7058823529,
+      "dnu_bad_rate": 0.7941176471
+    },
+    {
+      "obs_days": 54,
+      "n_stars": 11,
+      "n_chunks": 61,
+      "n_no_numax": 0,
+      "n_no_dnu": 0,
+      "failure_rate": 0.0,
+      "numax_median_abs_rel_err": 0.5601429139,
+      "dnu_median_abs_rel_err": 0.7491734307,
+      "numax_bad_rate": 0.6557377049,
+      "dnu_bad_rate": 0.7049180328
+    },
+    {
+      "obs_days": 80,
+      "n_stars": 11,
+      "n_chunks": 39,
+      "n_no_numax": 0,
+      "n_no_dnu": 0,
+      "failure_rate": 0.0,
+      "numax_median_abs_rel_err": 0.1168910649,
+      "dnu_median_abs_rel_err": 0.0622247542,
+      "numax_bad_rate": 0.5384615385,
+      "dnu_bad_rate": 0.4358974359
+    },
+    {
+      "obs_days": 180,
+      "n_stars": 11,
+      "n_chunks": 19,
+      "n_no_numax": 0,
+      "n_no_dnu": 0,
+      "failure_rate": 0.0,
+      "numax_median_abs_rel_err": 0.0430342815,
+      "dnu_median_abs_rel_err": 0.0152760322,
+      "numax_bad_rate": 0.3157894737,
+      "dnu_bad_rate": 0.3157894737
+    },
+    {
+      "obs_days": 365,
+      "n_stars": 8,
+      "n_chunks": 8,
+      "n_no_numax": 0,
+      "n_no_dnu": 0,
+      "failure_rate": 0.0,
+      "numax_median_abs_rel_err": 0.0329491504,
+      "dnu_median_abs_rel_err": 0.0106592308,
+      "numax_bad_rate": 0.25,
+      "dnu_bad_rate": 0.125
+    }
+  ],
+  "stars": [
+    {
+      "kic": 11753949,
+      "numax": 11.13,
+      "dnu": 1.704
+    },
+    {
+      "kic": 11305776,
+      "numax": 16.3,
+      "dnu": 2.106
+    },
+    {
+      "kic": 2437816,
+      "numax": 17.72,
+      "dnu": 2.344
+    },
+    {
+      "kic": 5265923,
+      "numax": 28.09,
+      "dnu": 3.221
+    },
+    {
+      "kic": 8805565,
+      "numax": 32.68,
+      "dnu": 3.816
+    },
+    {
+      "kic": 4275434,
+      "numax": 45.84,
+      "dnu": 4.417
+    },
+    {
+      "kic": 4284099,
+      "numax": 57.66,
+      "dnu": 5.147
+    },
+    {
+      "kic": 9002805,
+      "numax": 68.55,
+      "dnu": 5.897
+    },
+    {
+      "kic": 9662496,
+      "numax": 108.03,
+      "dnu": 9.358
+    },
+    {
+      "kic": 10448025,
+      "numax": 125.95,
+      "dnu": 10.197
+    },
+    {
+      "kic": 8914107,
+      "numax": 156.18,
+      "dnu": 12.498
+    },
+    {
+      "kic": 11498178,
+      "numax": 202.07,
+      "dnu": 15.236
+    }
+  ]
+}
