@@ -40,8 +40,13 @@ PyTorch is the CUDA 12.4 build (works on the RTX 4060; everything also runs on C
 | `& $py scripts\eval_real.py --name real_300` | Baseline vs synthetic-only vs fine-tuned on validation stars |
 | `& $py scripts\build_study_guide_pdf.py` | Rebuilds `docs/STUDY_GUIDE.pdf` from the markdown |
 
-`docs/STUDY_GUIDE.md` (and `.pdf`) explains every part of the code, concept
-first and then line by line.
+Two documents explain the project:
+
+- `docs/CODE_TEXTBOOK.html` (and `.pdf`): the code, file by file. Each chapter
+  gives the idea, then real excerpts with the important lines explained. The
+  excerpts are copied from the source by `scripts\build_study_guide_pdf.py`
+  (`docs/CODE_TEXTBOOK.template.html` holds the text and the line ranges).
+- `docs/STUDY_GUIDE.md` (and `.pdf`): the concepts, in more depth.
 
 Figures and JSON tables land in `outputs/`. Data and model weights are
 git-ignored (`data/`, `checkpoints/`) and are rebuilt by the scripts above.
