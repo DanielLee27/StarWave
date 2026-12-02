@@ -1,0 +1,1976 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StarPulse Code Textbook</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --ink: #1d2433; --soft: #5a6375; --rule: #dcd8ce;
+    --code-bg: #f1eee6; --accent: #1f4fbf; --note-bg: #eef3ff; --warn-bg: #fff4e0; --warn: #9a5b00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161f; --ink: #e6e9f0; --soft: #9aa3b5; --rule: #2c3445;
+      --code-bg: #1b2130; --accent: #8fb0ff; --note-bg: #18233d; --warn-bg: #33270f; --warn: #f0b860;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 17px/1.65 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.1rem 6rem; }
+  h1, h2, h3, nav, table, .tag { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+  h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 .4rem; }
+  h2 { font-size: 1.5rem; margin: 3.2rem 0 .6rem; padding-top: 1.2rem; border-top: 2px solid var(--rule); }
+  h3 { font-size: 1.08rem; margin: 1.9rem 0 .4rem; }
+  p, ul, ol { margin: .7rem 0; }
+  li { margin: .25rem 0; }
+  a { color: var(--accent); }
+  .lead { color: var(--soft); font-size: 1.08rem; }
+  code { font: .88em/1.5 Consolas, "Cascadia Mono", Menlo, monospace; background: var(--code-bg);
+         padding: .08em .3em; border-radius: 3px; }
+  pre { background: var(--code-bg); padding: .9rem 1rem; border-radius: 6px; overflow-x: auto;
+        border-left: 3px solid var(--accent); margin: 1rem 0; }
+  pre code { background: none; padding: 0; font-size: .82rem; }
+  .file { font: 600 .78rem "Segoe UI", system-ui, sans-serif; color: var(--soft); margin: 1.2rem 0 -.7rem;
+          letter-spacing: .03em; }
+  .eq { font: 1.05rem/1.9 "Cambria Math", Cambria, Georgia, serif; text-align: center; margin: 1rem 0;
+        overflow-x: auto; white-space: nowrap; }
+  .note, .warn { padding: .7rem 1rem; border-radius: 6px; margin: 1.1rem 0; }
+  .note { background: var(--note-bg); }
+  .warn { background: var(--warn-bg); }
+  .warn strong { color: var(--warn); }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; margin: 1rem 0; }
+  th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--soft); font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  nav { background: var(--code-bg); border-radius: 6px; padding: 1rem 1.2rem; font-size: .93rem; }
+  nav ol { margin: 0; padding-left: 1.4rem; columns: 2; column-gap: 2rem; }
+  @media (max-width: 34rem) { nav ol { columns: 1; } }
+  dl dt { font-family: "Segoe UI", system-ui, sans-serif; font-weight: 600; margin-top: .7rem; }
+  dl dd { margin: 0 0 0 1rem; }
+  details { margin: .5rem 0; }
+  summary { cursor: pointer; font-family: "Segoe UI", system-ui, sans-serif; font-weight: 600; }
+  img { max-width: 100%; border-radius: 6px; margin: .6rem 0; }
+  @page { size: A4; margin: 16mm 14mm; }
+  @media print {
+    body { font-size: 10.5pt; }
+    main { max-width: none; padding: 0; }
+    pre { white-space: pre-wrap; overflow: visible; page-break-inside: avoid; }
+    pre code { font-size: 8.3pt; }
+    h2 { page-break-before: always; border-top: none; margin-top: 0; padding-top: 0; }
+    h2, h3, .file { page-break-after: avoid; }
+    table, .note, .warn, details { page-break-inside: avoid; }
+    .eq { white-space: normal; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<h1>StarPulse Code Textbook</h1>
+<p class="lead">The whole project read as code: the idea behind each file first, then the important lines of that
+file, one by one. Written for someone who is strong in mathematics and still getting comfortable with code.</p>
+
+<div class="warn"><strong>Keep in mind while reading.</strong> Every result quoted here comes from 51
+<em>validation</em> stars. The 42 test stars have not been evaluated, the abstention thresholds are placeholders,
+and the classical baseline is an untuned default. Chapter 18 lists what is still wrong.</div>
+
+<div class="note"><strong>How the code boxes work.</strong> Every code box is copied from the real file by the build
+script, and its caption gives the file and line numbers, so you can open the file next to this book. A line with
+<code>...</code> means lines were skipped. The files that make up the neural network (chapters 10 to 15) are
+covered almost line by line; plotting code and bookkeeping are only summarised.</div>
+
+<nav>
+<ol>
+  <li><a href="#big">The big picture</a></li>
+  <li><a href="#python">The Python you need</a></li>
+  <li><a href="#constants">Units and constants</a></li>
+  <li><a href="#phase0">Phase 0: see the star ring</a></li>
+  <li><a href="#data">Real data: light curve to spectrum</a></li>
+  <li><a href="#splits">Splitting by star</a></li>
+  <li><a href="#baseline">The classical baseline</a></li>
+  <li><a href="#simulate">The simulator</a></li>
+  <li><a href="#fisher">The Cramér–Rao bound</a></li>
+  <li><a href="#nn">Neural networks and 1D CNNs from zero</a></li>
+  <li><a href="#features">Spectrum to network input</a></li>
+  <li><a href="#model">The network and its loss</a></li>
+  <li><a href="#train">The training loop</a></li>
+  <li><a href="#predict">The ensemble and the answer</a></li>
+  <li><a href="#finetune">Fine-tuning on real stars</a></li>
+  <li><a href="#scaling">Mass and radius</a></li>
+  <li><a href="#others">The other scripts, the app, the tests</a></li>
+  <li><a href="#results">Reading the results</a></li>
+  <li><a href="#glossary">Glossary</a></li>
+  <li><a href="#check">Self-check questions</a></li>
+</ol>
+</nav>
+
+<!-- ====================================================================== -->
+<h2 id="big">1. The big picture</h2>
+
+<p>A red giant's brightness flickers because sound waves are trapped inside it. In the <strong>power
+spectrum</strong> of the brightness, those waves appear as a comb of peaks under a hump. Two numbers describe the
+comb: <strong>ν_max</strong>, where the hump is centred, and <strong>Δν</strong>, the spacing between the teeth.
+From them and the temperature you get the star's mass and radius.</p>
+
+<p>With four years of data this is easy. With 27 days it is hard, because the frequency resolution of a spectrum is
+1/T. StarPulse trains a small neural network to read ν_max and Δν from short observations, to say how sure it is,
+and to decline when it cannot tell.</p>
+
+<div class="eq">spectrum of T days → network → ln ν_max ± σ, ln Δν ± σ, or "abstain"</div>
+
+<p>The project is a pipeline. Each row is one file in <code>src/starpulse/</code>:</p>
+
+<div class="scroll"><table>
+<tr><th>Step</th><th>File</th><th>What comes out</th><th>Detail in this book</th></tr>
+<tr><td>Shared units</td><td><code>constants.py</code></td><td>Nyquist frequency, bin width, observation lengths</td><td>Full</td></tr>
+<tr><td>Real stars</td><td><code>data_kepler.py</code></td><td>Catalog labels; light curve → chunks → power spectra</td><td>Key functions</td></tr>
+<tr><td>Fair splitting</td><td><code>splits.py</code></td><td>Each star is train, validation or test</td><td>Key functions</td></tr>
+<tr><td>Method to beat</td><td><code>baseline.py</code></td><td>Classical ν_max and Δν, or a recorded failure</td><td>Key lines</td></tr>
+<tr><td>Fake stars</td><td><code>simulate.py</code></td><td>Unlimited spectra with exact labels</td><td>Line by line</td></tr>
+<tr><td>Best possible</td><td><code>fisher.py</code></td><td>Cramér–Rao bound on the precision</td><td>Line by line</td></tr>
+<tr><td>Network input</td><td><code>features.py</code></td><td>Any spectrum → 2048 numbers</td><td>Line by line</td></tr>
+<tr><td>The network</td><td><code>model.py</code></td><td>1D CNN, Gaussian loss</td><td>Line by line</td></tr>
+<tr><td>Pre-training</td><td><code>train.py</code></td><td>Five networks trained on simulated stars</td><td>Line by line</td></tr>
+<tr><td>The answer</td><td><code>predict.py</code></td><td>Ensemble mean, error bar, abstention</td><td>Line by line</td></tr>
+<tr><td>Real-data training</td><td><code>real_dataset.py</code>, <code>finetune.py</code></td><td>Five networks adapted to real stars</td><td>Line by line</td></tr>
+<tr><td>Weighing the star</td><td><code>scaling.py</code></td><td>Mass and radius with error bars</td><td>Key lines</td></tr>
+</table></div>
+
+<p>The files in <code>scripts/</code> are the buttons you press: each one imports functions from
+<code>src/starpulse/</code>, runs them in order, and writes a figure or a table to <code>outputs/</code>. The
+logic lives in <code>src/</code>; the scripts stay short.</p>
+
+<h3>The order things were run in</h3>
+<ol>
+  <li><code>phase0_see_the_star_ring.py</code>: one real star, to see the hump and the comb.</li>
+  <li><code>plot_synthetic_examples.py</code>, <code>plot_crb.py</code>: check the simulator and the bound.</li>
+  <li><code>train_synthetic.py</code>, <code>eval_synthetic.py</code>: train five networks on fake stars.</li>
+  <li><code>build_pilot_dataset.py --n-stars 300 --name real_300</code>: download 300 real stars, run the baseline.</li>
+  <li><code>finetune_real.py</code>, <code>eval_real.py</code>: adapt to real stars and compare three methods.</li>
+</ol>
+
+<!-- ====================================================================== -->
+<h2 id="python">2. The Python you need to read this code</h2>
+
+<p>Four kinds of object carry almost all the data.</p>
+
+<dl>
+<dt>NumPy array (<code>np.ndarray</code>)</dt>
+<dd>A grid of numbers. Its <em>shape</em> says how big: <code>(8931,)</code> is a list of 8931 numbers, for example
+one power spectrum. Arithmetic acts on every element at once: <code>psd * 2</code> doubles all of them, with no
+loop.</dd>
+<dt>PyTorch tensor (<code>torch.Tensor</code>)</dt>
+<dd>Like a NumPy array with two extra abilities: it can live on the GPU, and PyTorch remembers every operation done
+to it so that it can compute derivatives automatically. In comments, <code>[B, F]</code> means "a tensor with B rows
+(stars in the batch) and F columns (frequency bins)".</dd>
+<dt>pandas DataFrame (<code>pd.DataFrame</code>)</dt>
+<dd>A table with named columns. <code>table["split"]</code> picks a column;
+<code>table[table["split"] == "val"]</code> keeps the rows where the condition is true.</dd>
+<dt>Class and dataclass</dt>
+<dd>A class bundles data with the functions that work on it. Inside it, <code>self</code> means "this particular
+object". A <code>@dataclass</code> is a class that is only a labelled container of values, such as all the training
+settings.</dd>
+</dl>
+
+<h3>Broadcasting: the one idea that removes the loops</h3>
+<p>The simulator computes B stars at F frequencies with no <code>for</code> loop. The trick is to give the two
+tensors shapes that line up:</p>
+<div class="eq">freq[None, :] has shape [1, F] &nbsp;&nbsp; theta["a1"][:, None] has shape [B, 1]</div>
+<p><code>None</code> inside the brackets inserts an axis of length 1. When two tensors are combined, PyTorch stretches
+every axis of length 1 to match the other tensor, so <code>[B, 1]</code> with <code>[1, F]</code> gives
+<code>[B, F]</code>: every star paired with every frequency. It is the outer-product idea applied to any
+operation.</p>
+
+<h3>Syntax that appears often</h3>
+<div class="scroll"><table>
+<tr><th>You see</th><th>It means</th></tr>
+<tr><td><code>def f(x: float) -&gt; float:</code></td><td>Define a function. <code>: float</code> and <code>-&gt; float</code> are notes for the reader about types; Python does not enforce them.</td></tr>
+<tr><td><code>"""..."""</code> under a <code>def</code></td><td>The docstring: a description of the function. It is not executed.</td></tr>
+<tr><td><code>from .constants import X</code></td><td>Take <code>X</code> from the file <code>constants.py</code> in the same folder.</td></tr>
+<tr><td><code>x[:, 0]</code></td><td>All rows, column 0.</td></tr>
+<tr><td><code>x[:, None]</code></td><td>Insert an axis of length 1 (see broadcasting above).</td></tr>
+<tr><td><code>dim=1</code> / <code>axis=1</code></td><td>"Along axis 1": do the operation across the columns of each row.</td></tr>
+<tr><td><code>[q for q in items]</code></td><td>A list built by looping, in one line.</td></tr>
+<tr><td><code>{k: v for ...}</code></td><td>A dictionary (lookup table) built the same way.</td></tr>
+<tr><td><code>f"{x:.3f}"</code></td><td>A string with the value of <code>x</code> inserted, 3 decimals.</td></tr>
+<tr><td><code>a @ b</code></td><td>Matrix product.</td></tr>
+<tr><td><code>**</code></td><td>"To the power of". <code>*values</code> in a call instead unpacks a list into separate arguments.</td></tr>
+<tr><td><code>with torch.no_grad():</code></td><td>Inside this block, do not record operations for derivatives (we are only measuring).</td></tr>
+<tr><td><code>.item()</code></td><td>Turn a one-element tensor into a plain Python number.</td></tr>
+<tr><td><code>ROOT / "outputs"</code></td><td>Join folder names into a path (the <code>/</code> is redefined for <code>Path</code> objects).</td></tr>
+<tr><td><code># fmt: skip</code></td><td>A note to the code formatter. Ignore it.</td></tr>
+<tr><td><code>if __name__ == "__main__":</code></td><td>"Only run this part when the file is started directly", e.g. with <code>python scripts/x.py</code>.</td></tr>
+</table></div>
+
+<!-- ====================================================================== -->
+<h2 id="constants">3. Units and constants (<code>constants.py</code>)</h2>
+
+<p>A classic way to ruin a project like this is for the simulated and the real spectra to use different units. So
+every number that both sides need is defined once, here, and imported everywhere. Frequencies are in μHz, power in
+ppm²/μHz, time in days.</p>
+
+<div class="file">src/starpulse/constants.py, lines 17–24, 31–33</div>
+<pre><code>KEPLER_LC_CADENCE_DAYS = 29.4244 / (60.0 * 24.0)  # 29.4244 minutes
+SECONDS_PER_DAY = 86400.0
+
+# Nyquist frequency = 1 / (2 * cadence). For Kepler long cadence this is ~283.2 uHz.
+KEPLER_LC_NYQUIST = 1e6 / (2.0 * KEPLER_LC_CADENCE_DAYS * SECONDS_PER_DAY)
+
+# --- The observation lengths the whole project compares (signature figure x-axis).
+OBS_LENGTHS_DAYS = (27, 54, 80, 180, 365)
+...
+def bin_width_uhz(obs_days: float) -&gt; float:
+    &quot;&quot;&quot;Frequency resolution of a time series of length T: 1/T, converted to uHz.&quot;&quot;&quot;
+    return 1e6 / (obs_days * SECONDS_PER_DAY)</code></pre>
+
+<ul>
+  <li><strong>Cadence.</strong> Kepler took one brightness measurement every 29.4244 minutes. Dividing by
+  60 × 24 gives it in days (0.0204 d).</li>
+  <li><strong>Nyquist frequency.</strong> Sampling every Δt seconds, the fastest oscillation you can identify has
+  frequency 1/(2Δt): you need at least two samples per cycle. The <code>1e6</code> converts Hz to μHz. The result
+  is 283.2 μHz. Red giants have ν_max between 10 and 250 μHz, which is why this cadence is enough.</li>
+  <li><strong><code>OBS_LENGTHS_DAYS</code></strong> is a <em>tuple</em> (a fixed list). These five lengths are the
+  x-axis of every result in the project.</li>
+  <li><strong><code>bin_width_uhz</code></strong> is the most important one-liner in the project. A time series of
+  length T can only separate frequencies that differ by about 1/T. For 27 days that is 0.43 μHz; for 365 days it
+  is 0.032 μHz. A spectrum up to 283 μHz therefore has about 660 bins at 27 days and 8,930 at 365 days.</li>
+</ul>
+
+<div class="note">The smallest Δν in our range is about 1.5 μHz. At 27 days that is only 3.5 bins per tooth of the
+comb. That single fact is the whole difficulty of the project.</div>
+
+<!-- ====================================================================== -->
+<h2 id="phase0">4. Phase 0: see the star ring (<code>scripts/phase0_see_the_star_ring.py</code>)</h2>
+
+<p>This script is the "hello world" of the project. It takes one well-studied red giant, KIC 4448777, and goes
+through the entire classical chain once: download, clean, spectrum, classical estimate, compare with the catalog,
+plot. Nothing in it is new logic; it calls functions that chapters 5 and 7 explain. Reading it shows you how a
+script is put together.</p>
+
+<h3>The top of the file</h3>
+<div class="file">scripts/phase0_see_the_star_ring.py, lines 17–21, 23–24</div>
+<pre><code>import matplotlib
+
+matplotlib.use(&quot;Agg&quot;)  # draw to a file; no window needed
+import matplotlib.pyplot as plt
+import numpy as np
+...
+from starpulse.baseline import classical_estimate
+from starpulse.constants import KEPLER_LC_NYQUIST</code></pre>
+<ul>
+  <li><code>matplotlib.use("Agg")</code> tells the plotting library to draw into a file and not open a window. It
+  must come <em>before</em> <code>pyplot</code> is imported, which is why the imports are in this unusual order.</li>
+  <li><code>import numpy as np</code> gives the library a short nickname. <code>np</code>, <code>pd</code> and
+  <code>plt</code> are universal conventions.</li>
+  <li><code>from starpulse.baseline import classical_estimate</code> works because the project was installed as a
+  package (<code>pip install -e .</code>), so Python knows where <code>starpulse</code> is.</li>
+</ul>
+
+<h3>The main function</h3>
+<p>With the <code>print</code> lines removed, <code>main()</code> is six steps:</p>
+<div class="file">scripts/phase0_see_the_star_ring.py, lines 136–138, 141–141, 144–145, 150–151, 165–165</div>
+<pre><code>star = download_light_curve(KIC, n_quarters=4)
+quarters = sorted(int(q) for q in np.unique(star[&quot;quarter&quot;]))
+span_days = float(star[&quot;time&quot;][-1] - star[&quot;time&quot;][0])
+...
+time, flux_ppm = detrend(star[&quot;time&quot;], star[&quot;flux&quot;], star[&quot;quarter&quot;])
+...
+freq, psd = power_spectrum(time, flux_ppm)
+bin_width = freq[1] - freq[0]
+...
+estimate = classical_estimate(freq, psd)
+catalog = catalog_values(KIC)
+...
+make_plot(freq, psd, estimate, catalog, plot_path)</code></pre>
+<ol>
+  <li><code>download_light_curve(KIC, n_quarters=4)</code> fetches four consecutive three-month "quarters" from
+  NASA's archive. It returns a dictionary with three arrays of equal length: <code>"time"</code>,
+  <code>"flux"</code> and <code>"quarter"</code>. The second time you run it, it reads a cached file.</li>
+  <li><code>np.unique(star["quarter"])</code> lists the distinct quarter numbers; the line builds a sorted list of
+  them for the printout. <code>star["time"][-1] - star["time"][0]</code> is last minus first time stamp:
+  <code>[-1]</code> means "the last element".</li>
+  <li><code>detrend(...)</code> removes slow drifts and outliers, and converts the brightness to parts per million
+  around zero. It returns <em>two</em> things; <code>time, flux_ppm = ...</code> unpacks them.</li>
+  <li><code>power_spectrum(time, flux_ppm)</code> returns the frequency grid and the power at each frequency.
+  <code>freq[1] - freq[0]</code> is the bin width, which should be 1/T.</li>
+  <li><code>classical_estimate(freq, psd)</code> runs the classical method and returns a dictionary with keys
+  <code>"detected"</code>, <code>"numax"</code>, <code>"dnu"</code>, <code>"reason"</code>.
+  <code>catalog_values(KIC)</code> looks the star up in the published catalog.</li>
+  <li><code>make_plot(...)</code> draws the figure below.</li>
+</ol>
+
+<div class="note"><strong>The Parseval check.</strong> The script prints <code>np.sum(psd) * bin_width</code> next to
+<code>np.var(flux_ppm)</code>. The area under a correctly normalised power spectrum equals the variance of the time
+series. If the two numbers agree, the units are right. This one print protects the whole project from a
+normalisation mistake.</div>
+
+<h3>Two helper functions worth reading</h3>
+<div class="file">scripts/phase0_see_the_star_ring.py, lines 52–53</div>
+<pre><code>kernel = np.ones(n_bins) / n_bins
+return np.convolve(values, kernel, mode=&quot;same&quot;)</code></pre>
+<p>A running mean written as a convolution. <code>np.ones(n_bins) / n_bins</code> is a list of n equal weights that
+sum to 1. <code>np.convolve</code> slides it along the spectrum and takes the weighted sum at each position.
+<code>mode="same"</code> keeps the output the same length as the input. Remember this picture: sliding a small set of
+weights along a signal is exactly what a convolutional layer does in chapter 12, except that there the weights are
+learned.</p>
+
+<div class="file">scripts/phase0_see_the_star_ring.py, lines 58–65</div>
+<pre><code>catalog = load_yu2018_catalog()
+rows = catalog[catalog[&quot;kic&quot;] == kic]
+if len(rows) == 0:
+    raise RuntimeError(f&quot;KIC {kic} is not in the Yu et al. 2018 catalog&quot;)
+row = rows.iloc[0]
+wanted = [&quot;numax&quot;, &quot;numax_err&quot;, &quot;dnu&quot;, &quot;dnu_err&quot;, &quot;teff&quot;, &quot;teff_err&quot;,
+          &quot;mass_nocor&quot;, &quot;radius_nocor&quot;]  # fmt: skip
+return {name: float(row[name]) for name in wanted}</code></pre>
+<ul>
+  <li><code>catalog[catalog["kic"] == kic]</code> keeps the rows whose ID matches: zero or one row.</li>
+  <li>If there are none the function <code>raise</code>s an error with a clear message, instead of failing later in
+  a confusing way.</li>
+  <li><code>rows.iloc[0]</code> is the first row. The last line builds a plain dictionary of the eight values we
+  want.</li>
+</ul>
+
+<h3>The plot</h3>
+<p><code>make_plot</code> is 60 lines of matplotlib. You do not need them line by line; three choices matter:</p>
+<div class="file">scripts/phase0_see_the_star_ring.py, lines 72–74, 79–80, 98–100</div>
+<pre><code>bin_width = freq[1] - freq[0]
+smooth_bins = max(3, int(round(1.0 / bin_width)))  # ~1 uHz running mean
+smooth = running_mean(psd, smooth_bins)
+...
+left.loglog(freq, psd, color=COLOUR_RAW, linewidth=0.5, label=&quot;power spectrum (368 days)&quot;)
+left.loglog(freq, smooth, color=COLOUR_SMOOTH, linewidth=2, label=&quot;1 uHz running mean&quot;)
+...
+zoom_low = catalog[&quot;numax&quot;] - 3.5 * catalog[&quot;dnu&quot;]
+zoom_high = min(catalog[&quot;numax&quot;] + 3.5 * catalog[&quot;dnu&quot;], KEPLER_LC_NYQUIST)
+in_zoom = (freq &gt; zoom_low) &amp; (freq &lt; zoom_high)</code></pre>
+<ul>
+  <li>A raw spectrum scatters by 100% in every bin (chapter 8 explains why), so the script overlays a running mean
+  about 1 μHz wide. <code>1.0 / bin_width</code> is how many bins make 1 μHz.</li>
+  <li><code>left.loglog</code> draws on log-log axes. The spectrum spans several powers of ten in both directions,
+  and on log axes the granulation background becomes a straight slope with the oscillation hump sitting on it.</li>
+  <li>The right panel zooms to ν_max ± 3.5 Δν on linear axes, where the individual teeth of the comb can be
+  seen.</li>
+</ul>
+
+<img src="../outputs/phase0_kic4448777.png" alt="Phase 0 figure: spectrum of KIC 4448777 on log axes and a zoom on the comb">
+
+<p><strong>Result.</strong> lightkurve found ν_max = 219.5 μHz and Δν = 16.91 μHz; the catalog says 220.89 and
+17.005. Both agree within 0.7%. With a full year of data the classical method works well. The rest of the project is
+about what happens when you only have 27 days.</p>
+
+<!-- ====================================================================== -->
+<h2 id="data">5. Real data: from light curve to spectrum (<code>data_kepler.py</code>)</h2>
+
+<p>The pipeline for one star is four functions in a row:</p>
+<div class="eq">download_light_curve → detrend → cut_chunks → power_spectrum</div>
+<p>and the "true" ν_max and Δν come from a catalog measured with four years of data (Yu et al. 2018, 16,094 red
+giants).</p>
+
+<h3>The catalog</h3>
+<div class="file">src/starpulse/data_kepler.py, lines 141–146, 152–158</div>
+<pre><code>if raw_path.exists() and not refresh:
+    raw = pd.read_csv(raw_path)
+else:
+    raw = _download_yu2018_raw(verbose)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    raw.to_csv(raw_path, index=False)
+...
+missing = [name for name in YU2018_COLUMN_MAP if name not in raw.columns]
+if missing:
+    raise KeyError(f&quot;Catalog columns not found: {missing}. Found: {list(raw.columns)}&quot;)
+
+tidy = raw[list(YU2018_COLUMN_MAP)].rename(columns=YU2018_COLUMN_MAP)
+tidy[&quot;kic&quot;] = tidy[&quot;kic&quot;].astype(np.int64)
+return tidy.sort_values(&quot;kic&quot;).reset_index(drop=True)</code></pre>
+<ul>
+  <li><strong>Caching.</strong> If the file is already on disk, read it; otherwise download and save it. Almost
+  every slow step in the project follows this pattern.</li>
+  <li><strong>Fail loudly.</strong> <code>YU2018_COLUMN_MAP</code> is a dictionary from the catalog's real column
+  names (<code>"Delnu"</code>, <code>"e_numax"</code>) to our clear names (<code>"dnu"</code>,
+  <code>"numax_err"</code>). The <code>missing</code> line lists any name that is not in the downloaded table and
+  stops with an error. The names were printed from the real file first, never guessed.</li>
+  <li><code>raw[list(...)].rename(columns=...)</code> keeps only the mapped columns and renames them.
+  <code>sort_values("kic").reset_index(drop=True)</code> sorts by star ID and renumbers the rows.</li>
+</ul>
+
+<h3>Choosing which stars to download</h3>
+<p>Most catalog stars sit near ν_max ≈ 30 μHz. A random sample would be nearly all of that kind. So the range 10 to
+250 μHz is cut into n bins of equal width in log ν_max, and one star is drawn from each.</p>
+<div class="file">src/starpulse/data_kepler.py, lines 191–193, 201–208</div>
+<pre><code>edges = np.logspace(np.log10(low), np.log10(high), n + 1)
+# which_bin[i] = index of the bin that star i falls into (0 .. n-1)
+which_bin = np.digitize(in_range[&quot;numax&quot;].to_numpy(), edges) - 1
+...
+chosen: list[int] = []
+while len(chosen) &lt; n:
+    n_before = len(chosen)
+    for candidates in candidates_per_bin:
+        if candidates and len(chosen) &lt; n:
+            chosen.append(candidates.pop())
+    if len(chosen) == n_before:
+        break  # every bin is empty: fewer than n stars exist in the range</code></pre>
+<ul>
+  <li><code>np.logspace</code> gives n + 1 bin edges with a constant <em>ratio</em> between neighbours.</li>
+  <li><code>np.digitize(values, edges)</code> answers "which bin does each value fall in?".</li>
+  <li>The <code>while</code> loop goes round the bins taking one star from each (<code>candidates.pop()</code>
+  removes and returns the last one) until it has n stars. If a full round adds nothing, every bin is empty and
+  <code>break</code> leaves the loop.</li>
+</ul>
+
+<h3>Downloading</h3>
+<div class="file">src/starpulse/data_kepler.py, lines 268–271, 276–276, 292–306</div>
+<pre><code>cache_path = _raw_cache_path(kic, n_quarters, cache_dir)
+if cache_path.exists():
+    with np.load(cache_path) as saved:
+        return {key: saved[key] for key in (&quot;time&quot;, &quot;flux&quot;, &quot;quarter&quot;)}
+...
+search = lk.search_lightcurve(target, mission=&quot;Kepler&quot;, author=&quot;Kepler&quot;, cadence=&quot;long&quot;)
+...
+times, fluxes, quarter_labels = [], [], []
+for light_curve in collection:
+    time = np.asarray(light_curve.time.value, dtype=np.float64)
+    flux = np.asarray(light_curve.flux.value, dtype=np.float64)
+    good = np.isfinite(time) &amp; np.isfinite(flux)
+    time, flux = time[good], flux[good]
+    times.append(time)
+    fluxes.append(flux / np.median(flux))
+    quarter_labels.append(np.full(len(time), int(light_curve.quarter), dtype=np.int16))
+
+time = np.concatenate(times)
+flux = np.concatenate(fluxes)
+quarter = np.concatenate(quarter_labels)
+order = np.argsort(time)
+result = {&quot;time&quot;: time[order], &quot;flux&quot;: flux[order], &quot;quarter&quot;: quarter[order]}</code></pre>
+<ul>
+  <li>Cache check first, as before.</li>
+  <li><code>lk.search_lightcurve(...)</code> asks the archive what exists for this star.</li>
+  <li>The <code>for</code> loop handles one quarter at a time. <code>np.isfinite</code> marks the usable points
+  (the files contain <code>NaN</code> for bad measurements); <code>time[good]</code> keeps only those.</li>
+  <li><code>flux / np.median(flux)</code>: the spacecraft rotated every quarter, so the star landed on a different
+  detector and its raw brightness level jumped. Dividing each quarter by its own median puts all quarters at a level
+  of about 1.</li>
+  <li><code>np.concatenate</code> glues the quarters end to end, and <code>np.argsort(time)</code> gives the order
+  that sorts by time.</li>
+</ul>
+
+<h3>Detrending</h3>
+<p>Instrument drifts and star spots change the brightness slowly and by far more than the oscillations do. We
+estimate the slow trend with a Gaussian-weighted running mean two days wide and divide it out.</p>
+<div class="file">src/starpulse/data_kepler.py, lines 331–345</div>
+<pre><code>slot = np.round((time - time[0]) / cadence_days).astype(int)
+n_slots = int(slot[-1]) + 1
+values = np.zeros(n_slots)
+weights = np.zeros(n_slots)
+values[slot] = flux
+weights[slot] = 1.0
+
+sigma_slots = sigma_days / cadence_days
+half_width = int(4 * sigma_slots)
+offsets = np.arange(-half_width, half_width + 1)
+kernel = np.exp(-0.5 * (offsets / sigma_slots) ** 2)
+
+smooth_values = np.convolve(values, kernel, mode=&quot;same&quot;)
+smooth_weights = np.convolve(weights, kernel, mode=&quot;same&quot;)
+return smooth_values[slot] / smooth_weights[slot]</code></pre>
+<p>This helper is a running mean that copes with gaps:</p>
+<ul>
+  <li><code>slot</code> gives every measurement its position on a regular grid, one slot per cadence.</li>
+  <li><code>values</code> holds the data and <code>weights</code> holds 1 where there is data and 0 in the
+  gaps.</li>
+  <li>Both are convolved with the same Gaussian <code>kernel</code>. Dividing one by the other gives the weighted
+  mean of the points that actually exist. No data is invented in the gaps, and the kernel does not need to be
+  normalised because the normalisation cancels in the division.</li>
+</ul>
+<div class="file">src/starpulse/data_kepler.py, lines 389–400</div>
+<pre><code>trend = np.empty_like(flux)
+for quarter_id in np.unique(quarter):
+    rows = quarter == quarter_id
+    trend[rows] = _gaussian_smooth_with_gaps(time[rows], flux[rows], sigma_days, cadence_days)
+
+flux_ppm = (flux / trend - 1.0) * 1e6
+
+# Robust standard deviation: 1.4826 * median absolute deviation equals the
+# ordinary standard deviation for Gaussian data but ignores the outliers.
+robust_std = 1.4826 * np.median(np.abs(flux_ppm - np.median(flux_ppm)))
+keep = np.abs(flux_ppm) &lt; outlier_sigma * robust_std
+return time[keep], flux_ppm[keep]</code></pre>
+<ul>
+  <li>The loop detrends each quarter on its own. <code>rows = quarter == quarter_id</code> is an array of True and
+  False that selects one quarter.</li>
+  <li><code>(flux / trend - 1.0) * 1e6</code>: divide by the trend, subtract 1, and express the remainder in parts
+  per million.</li>
+  <li><strong>Robust standard deviation.</strong> 1.4826 × the median absolute deviation equals the ordinary
+  standard deviation for Gaussian data, but a few wild points barely affect it. Points beyond 5 of these are
+  dropped.</li>
+</ul>
+<div class="warn"><strong>The cost of detrending.</strong> Subtracting a Gaussian running mean of width σ multiplies
+a sine wave of frequency f by H(f) = 1 − exp(−2π²σ²f²). With σ = 2 days, H is 0.45 at 1 μHz, 0.91 at 2 μHz and
+1.000 above 5 μHz. The oscillations (10 μHz and up) are untouched, but real spectra are suppressed below about
+2 μHz and the simulator's are not. That is one known ingredient of the sim-to-real gap.</div>
+
+<h3>Cutting chunks</h3>
+<div class="file">src/starpulse/data_kepler.py, lines 435–448</div>
+<pre><code>start = time[0]
+total_span = time[-1] - start + cadence_days
+n_pieces = int(total_span // obs_days)
+expected_points = obs_days / cadence_days
+
+chunks: list[tuple[np.ndarray, np.ndarray]] = []
+for i in range(n_pieces):
+    t_low = start + i * obs_days
+    t_high = t_low + obs_days
+    rows = (time &gt;= t_low) &amp; (time &lt; t_high)
+    duty_cycle = rows.sum() / expected_points
+    if duty_cycle &gt;= min_duty_cycle:
+        chunks.append((time[rows], flux[rows]))
+return chunks</code></pre>
+<ul>
+  <li><code>total_span // obs_days</code> is integer division: how many complete pieces fit.</li>
+  <li><code>rows = (time &gt;= t_low) &amp; (time &lt; t_high)</code> selects the points of piece i.
+  <code>&amp;</code> means "and", element by element.</li>
+  <li><strong>Duty cycle</strong> is the number of points in the piece divided by the number a gap-free piece would
+  have. A piece with less than 80% is rejected: it does not really contain T days of information.</li>
+</ul>
+<p>One 365-day light curve gives 13 chunks of 27 days, 6 of 54, 4 of 80, 2 of 180 and 1 of 365. Every chunk
+inherits the catalog label of its star.</p>
+
+<h3>The power spectrum</h3>
+<div class="file">src/starpulse/data_kepler.py, lines 503–507, 511–514, 516–518</div>
+<pre><code>nyquist_uhz = 1e6 / (2.0 * cadence_days * SECONDS_PER_DAY)
+freq_uhz = natural_frequency_grid(obs_days, nyquist_uhz)
+
+# astropy wants frequency in cycles per unit of `time`, here cycles/day.
+freq_per_day = freq_uhz * 1e-6 * SECONDS_PER_DAY
+...
+periodogram = LombScargle(time, flux_ppm, fit_mean=False, center_data=True)
+power = periodogram.power(
+    freq_per_day, normalization=&quot;psd&quot;, method=&quot;fast&quot;, assume_regular_frequency=True
+)
+...
+cadence_seconds = cadence_days * SECONDS_PER_DAY
+# ppm^2 per Hz = power * 2 * cadence_seconds ; per uHz = that / 1e6.
+psd = np.asarray(power, dtype=np.float64) * 2.0 * cadence_seconds / 1e6</code></pre>
+<ul>
+  <li><code>natural_frequency_grid</code> returns df, 2df, 3df, … up to Nyquist with df = 1/T. It is the same grid
+  the simulator uses, so a real and a simulated spectrum of the same length line up bin for bin.</li>
+  <li>astropy wants frequencies in cycles per day, so μHz is multiplied by 10⁻⁶ × 86,400.</li>
+  <li><strong>Lomb–Scargle</strong> is the Fourier power spectrum generalised to data with gaps.
+  <code>center_data=True</code> subtracts the mean first.</li>
+  <li><strong>Normalisation.</strong> Multiplying by 2 × cadence turns astropy's output into a one-sided power
+  spectral density whose integral from 0 to Nyquist equals the variance of the light curve (Parseval). Dividing by
+  10⁶ changes "per Hz" into "per μHz".</li>
+</ul>
+
+<!-- ====================================================================== -->
+<h2 id="splits">6. Splitting by star (<code>splits.py</code>)</h2>
+
+<p>To know whether a model works you test it on data it has never seen. The stars are divided into
+<strong>train</strong> (the network learns from these), <strong>validation</strong> (used for decisions during
+development, such as when to stop training) and <strong>test</strong> (looked at once, at the very end).</p>
+
+<h3>Why by star and not by chunk</h3>
+<p>All chunks of one star share the same ν_max, the same Δν, the same noise level. If chunk 3 of a star were in
+training and chunk 7 in test, the network could score well by <em>recognising the star</em>. That is
+<strong>leakage</strong>: test information reaching the model through a back door. So we split the list of star IDs,
+and every chunk inherits its star's split.</p>
+
+<div class="file">src/starpulse/splits.py, lines 86–91</div>
+<pre><code>u = np.random.default_rng([seed, int(kic)]).random()
+if u &lt; fractions[0]:
+    return &quot;train&quot;
+if u &lt; fractions[0] + fractions[1]:
+    return &quot;val&quot;
+return &quot;test&quot;</code></pre>
+<ul>
+  <li><code>np.random.default_rng([seed, int(kic)])</code> creates a random generator whose starting state depends
+  only on the seed and this star's ID. <code>.random()</code> draws one number u between 0 and 1.</li>
+  <li>u below 0.70 means train; below 0.85 means validation; otherwise test.</li>
+</ul>
+<p>Because u depends on nothing but the star's own ID, a star keeps its split forever, no matter which other stars
+are in the sample. The earlier version shuffled the whole list, so growing from 12 stars to 300 could have turned a
+training star into a "test" star. The price is that the fractions are only approximate: 293 stars gave 200 / 51 /
+42.</p>
+
+<div class="file">src/starpulse/splits.py, lines 112–118</div>
+<pre><code>lookup: dict[int, str] = {}
+for split_name, ids in splits.items():
+    for kic in ids:
+        if kic in lookup:
+            raise ValueError(f&quot;KIC {kic} is in both &#x27;{lookup[kic]}&#x27; and &#x27;{split_name}&#x27;&quot;)
+        lookup[kic] = split_name
+return lookup</code></pre>
+<p>This turns <code>{"train": [ids], ...}</code> into <code>{id: "train", ...}</code> for fast lookup, and raises an
+error if any ID appears twice. A test in <code>tests/test_splits.py</code> also checks that no star is in two
+splits.</p>
+
+<!-- ====================================================================== -->
+<h2 id="baseline">7. The classical baseline (<code>baseline.py</code>)</h2>
+
+<p>A result means nothing without something to compare it with. The baseline is the autocorrelation method from the
+<code>lightkurve</code> library, with its default settings.</p>
+
+<h3>What the method does</h3>
+<ol>
+  <li><strong>Flatten.</strong> Divide the spectrum by a running median to remove the background slope. What is left
+  is about 1 everywhere except at the oscillation peaks.</li>
+  <li><strong>ν_max.</strong> Slide a 25 μHz window along the spectrum. In each window compute the
+  <strong>autocorrelation</strong> C(lag) = Σ<sub>k</sub> s<sub>k</sub> · s<sub>k+lag</sub>, which is large when the
+  window holds regularly repeating peaks. ν_max is the window position with the most autocorrelation.</li>
+  <li><strong>Δν.</strong> A comb shifted by exactly one tooth spacing lies on top of itself, so C(lag) has a peak at
+  lag = Δν.</li>
+</ol>
+
+<div class="file">src/starpulse/baseline.py, lines 104–118</div>
+<pre><code>try:
+    periodogram = Periodogram(
+        frequency=freq * u.microhertz, power=psd * u.Unit(&quot;ppm^2 / uHz&quot;)
+    )
+    snr_spectrum = periodogram.flatten(method=&quot;logmedian&quot;, filter_width=filter_width)
+    seismology = snr_spectrum.to_seismology()
+except Exception as error:
+    return _failure(f&quot;flatten failed: {type(error).__name__}: {error}&quot;)
+
+try:
+    numax = _estimate_numax(seismology)
+except Exception as error:
+    return _failure(f&quot;numax failed: {type(error).__name__}: {error}&quot;)
+if not np.isfinite(numax) or numax &lt;= 0:
+    return _failure(&quot;numax failed: result is not a positive finite number&quot;)</code></pre>
+<ul>
+  <li><code>try: ... except Exception as error:</code> means "attempt this; if anything goes wrong, do the
+  <code>except</code> part instead of crashing".</li>
+  <li><code>_failure(...)</code> returns a dictionary with <code>"detected": False</code> and the reason as text.
+  The function never raises and never returns <code>NaN</code>.</li>
+  <li><code>np.isfinite(numax)</code> catches the case where the library returns <code>NaN</code> without
+  complaining.</li>
+</ul>
+<p>This matters for honesty: a baseline that fails must be <em>counted</em> as failing. Dropping its failures
+silently would make it look better than it is.</p>
+
+<div class="warn"><strong>A weak baseline.</strong> This method has no detection test: it returns the best window
+even for pure noise. It cannot report a ν_max below about 13.5 μHz, and it searches Δν only within 25% of the
+value implied by its own ν_max. So its error at 27 days is real, but a carefully tuned classical pipeline would do
+better. Any comparison in this book should be read with that in mind.</div>
+
+<!-- ====================================================================== -->
+<h2 id="simulate">8. The simulator (<code>simulate.py</code>)</h2>
+
+<p>The network needs far more labelled examples than 200 real stars can give. So we write down a formula for what a
+red giant's spectrum looks like on average, draw the formula's parameters at random, and add the right kind of
+noise. That gives unlimited stars whose true ν_max and Δν are known exactly.</p>
+
+<div class="eq">P(ν) = W + η(ν)² · [ B(ν) + Σ<sub>modes</sub> L(ν) ]</div>
+<ul>
+  <li><strong>W</strong>: white noise from counting photons, flat in frequency.</li>
+  <li><strong>B(ν)</strong>: granulation, the boiling of the star's surface. Strong at low frequency, falling
+  steeply.</li>
+  <li><strong>L(ν)</strong>: the oscillation modes, each a narrow peak (a Lorentzian).</li>
+  <li><strong>η(ν)</strong>: an attenuation caused by each measurement being a 29-minute average.</li>
+</ul>
+<p>Each star is described by 11 numbers, kept in a dictionary called <code>theta</code> whose values are tensors of
+shape [B], one entry per star.</p>
+
+<h3>The frequency grid</h3>
+<div class="file">src/starpulse/simulate.py, lines 67–69</div>
+<pre><code>df = bin_width_uhz(obs_days)
+n = int(nyquist / df)
+return df * torch.arange(1, n + 1, dtype=torch.float64)</code></pre>
+<p><code>torch.arange(1, n + 1)</code> is 1, 2, …, n. Multiplied by df it gives df, 2df, …, the same grid as the real
+spectra. The observation length enters the simulator <em>only</em> through this line: a shorter observation means
+fewer, wider bins.</p>
+
+<h3>Granulation</h3>
+<div class="file">src/starpulse/simulate.py, lines 74–77</div>
+<pre><code>f = freq[None, :]
+c1 = theta[&quot;a1&quot;][:, None] / (1.0 + (f / theta[&quot;b1&quot;][:, None]) ** 4)
+c2 = theta[&quot;a2&quot;][:, None] / (1.0 + (f / theta[&quot;b2&quot;][:, None]) ** 4)
+return c1 + c2</code></pre>
+<ul>
+  <li><code>freq[None, :]</code> is [1, F]; <code>theta["a1"][:, None]</code> is [B, 1]. Broadcasting gives
+  [B, F].</li>
+  <li>Each term is a <strong>Harvey profile</strong> a / (1 + (ν/b)⁴): flat at height a for ν well below b, then
+  falling as ν⁻⁴. Two of them with different b describe two scales of convection.</li>
+</ul>
+
+<h3>Where the modes are</h3>
+<div class="eq">ν<sub>n,ℓ</sub> = Δν · (n + ℓ/2 + ε) − δν<sub>0ℓ</sub></div>
+<p>This is the <strong>asymptotic relation</strong>. n is the radial order (an integer counting nodes along the
+radius), ℓ is the degree (0, 1, 2: the angular pattern), ε is a phase offset. Modes of the same ℓ are spaced by
+exactly Δν: that is the comb.</p>
+<div class="file">src/starpulse/simulate.py, lines 85–90</div>
+<pre><code>n_centre = torch.round(numax / dnu - eps).detach()
+offsets = torch.arange(N_ORDERS, dtype=numax.dtype, device=numax.device) - N_ORDERS // 2
+n = n_centre[:, None] + offsets[None, :]  # [B, N]
+ell = torch.tensor(MODE_DEGREES, dtype=numax.dtype, device=numax.device)
+d0l = torch.tensor(MODE_SMALL_SEP, dtype=numax.dtype, device=numax.device)
+return dnu[:, None, None] * (n[:, :, None] + ell / 2.0 + eps[:, None, None] - d0l)</code></pre>
+<ul>
+  <li><code>torch.round(numax / dnu - eps)</code> is the radial order nearest ν_max. Rounding has no useful
+  derivative, so <code>.detach()</code> tells autograd to treat it as a fixed number.</li>
+  <li><code>offsets</code> is −6 … +6, so <code>n</code> holds 13 orders centred on ν_max, shape [B, 13].</li>
+  <li>The last line is the formula. <code>n[:, :, None]</code> is [B, 13, 1], and <code>ell</code> and
+  <code>d0l</code> have shape [3], so the result is [B, 13, 3]: 39 mode frequencies per star.
+  (<code>MODE_SMALL_SEP</code> stores δν in units of Δν, which is why it sits inside the bracket.)</li>
+</ul>
+
+<h3>The modes themselves</h3>
+<div class="file">src/starpulse/simulate.py, lines 95–109</div>
+<pre><code>nu_nl = mode_frequencies(theta)  # [B, N, 3]
+numax = theta[&quot;numax&quot;][:, None, None]
+sigma = theta[&quot;env_width&quot;][:, None, None]
+vis = torch.tensor(MODE_VISIBILITY, dtype=nu_nl.dtype, device=nu_nl.device)
+heights = theta[&quot;env_height&quot;][:, None, None] * vis * torch.exp(
+    -0.5 * ((nu_nl - numax) / sigma) ** 2
+)
+# Modes below 0 uHz are unphysical; switch them off.
+heights = torch.where(nu_nl &gt; 0, heights, torch.zeros_like(heights))
+
+nu_nl = nu_nl.reshape(nu_nl.shape[0], -1)  # [B, M]
+heights = heights.reshape(heights.shape[0], -1)  # [B, M]
+half_width = 0.5 * theta[&quot;linewidth&quot;][:, None, None]  # [B, 1, 1]
+x = (freq[None, :, None] - nu_nl[:, None, :]) / half_width  # [B, F, M]
+return (heights[:, None, :] / (1.0 + x**2)).sum(dim=-1)</code></pre>
+<ul>
+  <li><strong>Heights.</strong> Each mode's height is <code>env_height</code> × a visibility (ℓ = 1 modes appear 1.5
+  times as strong as ℓ = 0, ℓ = 2 half as strong) × a Gaussian in (ν − ν_max). The Gaussian is the hump: modes near
+  ν_max are tall, modes far away vanish.</li>
+  <li><code>torch.where(condition, a, b)</code> takes <code>a</code> where the condition holds and <code>b</code>
+  elsewhere; here it switches off modes at negative frequency.</li>
+  <li><code>reshape(B, -1)</code> flattens [B, 13, 3] to [B, 39]; <code>-1</code> means "work this size out".</li>
+  <li><code>x</code> has shape [B, F, 39]: for every star, every frequency and every mode, the distance from the
+  mode in units of its half-width.</li>
+  <li>The last line is the <strong>Lorentzian</strong> height / (1 + x²), summed over the 39 modes
+  (<code>.sum(dim=-1)</code> sums along the last axis). A Lorentzian is the spectrum of a damped oscillator; its
+  width is the damping rate.</li>
+</ul>
+
+<h3>Attenuation and the full model</h3>
+<div class="file">src/starpulse/simulate.py, lines 115–115</div>
+<pre><code>return torch.sinc(freq / (2.0 * nyquist)) ** 2</code></pre>
+<p>Averaging a sine wave over one cadence reduces its amplitude by sin(x)/x with x = πν/(2ν_Nyq). PyTorch's
+<code>sinc(y)</code> is defined as sin(πy)/(πy), hence the argument ν/(2ν_Nyq). Squared, because power is amplitude
+squared.</p>
+<div class="file">src/starpulse/simulate.py, lines 129–137</div>
+<pre><code>freq = freq.to(theta[&quot;numax&quot;].dtype)
+eta2 = attenuation(freq, nyquist)[None, :]
+out = []
+n_stars = theta[&quot;numax&quot;].shape[0]
+for start in range(0, n_stars, chunk):
+    part = {k: v[start : start + chunk] for k, v in theta.items()}
+    signal = granulation(freq, part) + oscillations(freq, part)
+    out.append(part[&quot;white&quot;][:, None] + eta2 * signal)
+return torch.cat(out, dim=0)</code></pre>
+<ul>
+  <li>The loop processes <code>chunk</code> stars at a time, because the mode sum builds a [B, F, 39] array and that
+  would not fit in memory for a large batch at 365 days.</li>
+  <li><code>{k: v[start : start + chunk] for k, v in theta.items()}</code> slices every parameter to the current
+  group of stars.</li>
+  <li><code>part["white"][:, None] + eta2 * signal</code> is the model equation.</li>
+  <li><code>torch.cat(out, dim=0)</code> stacks the groups back into one [B, F] tensor.</li>
+</ul>
+
+<h3>The noise</h3>
+<div class="file">src/starpulse/simulate.py, lines 142–143</div>
+<pre><code>u = torch.rand(mean.shape, dtype=mean.dtype, device=mean.device, generator=generator)
+return mean * -torch.log1p(-u)</code></pre>
+<p>Two lines, and the most important statistics in the project. The Fourier transform of noise has a real and an
+imaginary part, each Gaussian. Power is the sum of their squares: a χ² variable with 2 degrees of freedom, which is
+an <strong>exponential</strong> distribution. So each observed bin is the mean model times an Exp(1) number.</p>
+<ul>
+  <li><code>torch.rand</code> draws u uniformly in [0, 1).</li>
+  <li>−ln(1 − u) is then Exp(1). This is inverse-transform sampling: the Exp(1) distribution function is
+  F(x) = 1 − e<sup>−x</sup>, and solving F(x) = u gives x = −ln(1 − u). <code>log1p(-u)</code> computes ln(1 − u)
+  accurately.</li>
+</ul>
+<p>Exp(1) has mean 1 and standard deviation 1. So the noise is <em>multiplicative</em> and every bin scatters by
+100% of its own value, however long you observe. A longer observation does not make bins less noisy; it gives you
+more of them.</p>
+
+<h3>Drawing plausible stars</h3>
+<div class="file">src/starpulse/simulate.py, lines 167–170, 176–176, 199–201</div>
+<pre><code>numax = _log_uniform(n, *numax_range, g)
+
+# dnu ~ 0.26 * numax^0.77 (Stello et al. 2009), 6% scatter (mass spread).
+dnu = 0.26 * numax**0.77 * _log_normal_scatter(n, 0.06, g)
+...
+env_width = 0.66 * numax**0.88 / 2.355 * _log_normal_scatter(n, 0.10, g)
+...
+gran_at_numax = a1 / (1.0 + (numax / b1) ** 4) + a2 / (1.0 + (numax / b2) ** 4)
+background = white + attenuation(numax) * gran_at_numax
+theta[&quot;env_height&quot;] = background * _log_uniform(n, 1.0, 30.0, g)</code></pre>
+<ul>
+  <li><code>_log_uniform</code>: ν_max is drawn uniformly in its logarithm between 10 and 250 μHz, so each factor
+  of two gets equal weight.</li>
+  <li>Δν follows the empirical relation 0.26 · ν_max<sup>0.77</sup>, multiplied by a log-normal factor with 6%
+  scatter (real stars of different mass sit slightly off the relation).</li>
+  <li>The envelope width follows another empirical relation; dividing a full width at half maximum by 2.355 gives a
+  Gaussian σ.</li>
+  <li>The mode height is set to 1 to 30 times the local background, so the training set contains everything from
+  obvious combs to barely visible ones.</li>
+</ul>
+<div class="warn"><strong>Prior leakage starts here.</strong> Because Δν is tied to ν_max with only 6% scatter, a
+network can estimate ν_max from the hump and get Δν to about 4% without ever looking at the comb. On 27-day
+simulated spectra that is exactly what the network's Δν error turned out to be. Also, every relation marked
+<code>VERIFY</code> in this file was typed from memory and still has to be checked against its paper.</div>
+
+<img src="../outputs/synthetic_examples.png" alt="Simulated spectra at 27 and 365 days for three stars">
+
+<!-- ====================================================================== -->
+<h2 id="fisher">9. The Cramér–Rao bound (<code>fisher.py</code>)</h2>
+
+<p>How well <em>could</em> anyone measure Δν from 27 days? Statistics gives a hard answer, and comparing the network
+with it tells us whether the network's precision is believable.</p>
+
+<h3>The likelihood</h3>
+<p>If bin k is P<sub>k</sub> times an Exp(1) number, the probability density of observing the value
+P<sub>obs,k</sub> is (1/P<sub>k</sub>) · exp(−P<sub>obs,k</sub>/P<sub>k</sub>). Take the logarithm and add up the
+independent bins:</p>
+<div class="eq">ln L(θ) = − Σ<sub>k</sub> [ ln P<sub>k</sub>(θ) + P<sub>obs,k</sub> / P<sub>k</sub>(θ) ]</div>
+<div class="file">src/starpulse/fisher.py, lines 56–57</div>
+<pre><code>per_bin = torch.log(mean) + observed / mean
+return -per_bin.sum(dim=-1)</code></pre>
+<p>That is the <strong>Whittle likelihood</strong>, term for term. <code>dim=-1</code> sums over frequency.</p>
+
+<h3>Fisher information</h3>
+<p>The Fisher matrix measures how sharply the likelihood peaks around the true parameters. For exponential noise it
+has a closed form:</p>
+<div class="eq">F<sub>ij</sub> = Σ<sub>k</sub> (∂P<sub>k</sub>/∂θ<sub>i</sub>) (∂P<sub>k</sub>/∂θ<sub>j</sub>) / P<sub>k</sub>²
+= Σ<sub>k</sub> (∂ ln P<sub>k</sub>/∂θ<sub>i</sub>) (∂ ln P<sub>k</sub>/∂θ<sub>j</sub>)</div>
+<p>Only derivatives of the <em>mean model</em> are needed. The simulator is written in PyTorch, so we can ask for
+them.</p>
+<div class="file">src/starpulse/fisher.py, lines 140–147</div>
+<pre><code>def model_from_vector(x: torch.Tensor) -&gt; torch.Tensor:
+    &quot;&quot;&quot;The mean spectrum as a function of the packed vector only.&quot;&quot;&quot;
+    full_theta = unpack(x, star, params, log_params)
+    return simulate.mean_psd(freq, full_theta, nyquist)[0]
+
+model = model_from_vector(x0)
+jacobian = torch.func.jacfwd(model_from_vector)(x0)
+return freq, model.detach(), jacobian.detach()</code></pre>
+<ul>
+  <li><code>model_from_vector</code> is a function defined inside another function. It takes one vector x (the 11
+  parameters, as logarithms) and returns the spectrum, shape [F]. The <code>[0]</code> picks the single star out
+  of the batch of one.</li>
+  <li><code>torch.func.jacfwd(f)(x0)</code> returns the <strong>Jacobian</strong>: the matrix of all partial
+  derivatives ∂P<sub>k</sub>/∂x<sub>i</sub>, shape [F, 11]. No finite differences and no formulas by hand.</li>
+  <li>"fwd" is forward-mode differentiation, which costs one pass per <em>input</em> (11) instead of one per
+  <em>output</em> (thousands of bins).</li>
+</ul>
+<p>Using ln θ as the variable means the resulting bound is a <em>relative</em> error: 0.02 means 2%.</p>
+<div class="file">src/starpulse/fisher.py, lines 165–171</div>
+<pre><code>_, model, jacobian = model_and_jacobian(theta, obs_days, params, log_params, nyquist)
+# Dividing each row by P_k gives d ln P_k / d x_i, the &quot;relative&quot; derivative.
+relative = jacobian / model[:, None]
+fisher = relative.T @ relative
+# Symmetric in exact arithmetic; averaging with the transpose removes the
+# last-digit round-off so the result is exactly symmetric.
+return 0.5 * (fisher + fisher.T)</code></pre>
+<ul>
+  <li><code>jacobian / model[:, None]</code> divides each row by P<sub>k</sub>, turning ∂P/∂x into ∂ ln P/∂x.</li>
+  <li><code>relative.T @ relative</code> is the sum over bins of all products of pairs of columns: the formula
+  above, as one matrix product. The result is 11 × 11.</li>
+</ul>
+
+<h3>The bound</h3>
+<p>The <strong>Cramér–Rao bound</strong> says no unbiased estimator of θ<sub>i</sub> can have a standard deviation
+below √(F⁻¹)<sub>ii</sub>.</p>
+<div class="file">src/starpulse/fisher.py, lines 192–200, 223–229</div>
+<pre><code>scale = 1.0 / torch.sqrt(diagonal)
+rescaled = fisher * scale[:, None] * scale[None, :]
+eigenvalues = torch.linalg.eigvalsh(rescaled)
+if float(eigenvalues[0]) &lt; SINGULAR_RATIO * float(eigenvalues[-1]):
+    warnings.warn(&quot;Fisher matrix is numerically singular; using pseudo-inverse.&quot;)
+    inverse_rescaled = torch.linalg.pinv(rescaled, hermitian=True)
+else:
+    inverse_rescaled = torch.linalg.inv(rescaled)
+return inverse_rescaled * scale[:, None] * scale[None, :]
+...
+fisher = fisher_matrix(theta, obs_days, params, log_params, nyquist)
+covariance = invert_fisher(fisher)
+bounds = {}
+for i, name in enumerate(params):
+    variance = float(covariance[i, i])
+    bounds[name] = math.sqrt(max(variance, 0.0))
+return bounds</code></pre>
+<ul>
+  <li>The parameters have very different sizes, so the matrix is first rescaled to have ones on its diagonal,
+  inverted, and scaled back. Mathematically nothing changes; it limits rounding error.</li>
+  <li><code>eigvalsh</code> returns the eigenvalues in increasing order. If the smallest is essentially zero, some
+  combination of parameters does not change the spectrum, no true inverse exists, and the code warns before falling
+  back to a pseudo-inverse.</li>
+  <li><code>crb</code> takes the square root of each diagonal entry of F⁻¹. Inverting the <em>whole</em> matrix
+  matters: it accounts for not knowing the background, the noise and the linewidth either, which makes the bound on
+  Δν larger, as in reality.</li>
+</ul>
+
+<img src="../outputs/crb_vs_obs_length.png" alt="Cramér–Rao bound versus observation length">
+
+<p><strong>Why the bound falls as T<sup>−1/2</sup>.</strong> Doubling T doubles the number of bins. Each bin is an
+independent measurement with the same 100% scatter, so F doubles and the bound shrinks by √2. A test checks that
+the slope is −0.500 for T ≥ 180 days. At short T it falls faster, because the comb only becomes resolved once the
+bins are narrower than the modes are apart.</p>
+
+<div class="warn"><strong>What the bound does not promise.</strong> It applies to <em>unbiased</em> estimators that
+know nothing beforehand. A network trained on a prior can beat it by leaning on the prior. With one ensemble member
+the stated ν_max uncertainty at 27 days was seen at 0.69 times the bound. That is a red flag for prior leakage, not
+an achievement. The bound is also optimistic in its own way: the simulated comb is perfectly regular.</div>
+
+<!-- ====================================================================== -->
+<h2 id="nn">10. Neural networks and 1D CNNs from zero</h2>
+
+<p>You know how to fit a line y = wx + b by least squares. A neural network is the same idea with a more flexible
+function and a numerical instead of an exact solution.</p>
+
+<h3>A layer</h3>
+<div class="eq">h = φ(W x + b)</div>
+<p>W and b are adjustable numbers (the <strong>weights</strong>). φ is a fixed nonlinear function applied to each
+component (the <strong>activation</strong>). Here it is <strong>ReLU</strong>, φ(x) = max(0, x). Without φ, stacking
+layers would only give another linear map. A layer where every output depends on every input is called
+<strong>fully connected</strong> or <strong>linear</strong>.</p>
+
+<h3>Why not use fully connected layers on the spectrum</h3>
+<p>The input is 2048 numbers. A fully connected layer to 128 outputs would need 262,000 weights, and it would have
+to learn separately what a peak looks like at position 100, at position 101, at position 102, and so on. But a peak
+is a peak wherever it is.</p>
+
+<h3>The convolution</h3>
+<p>A <strong>1D convolution</strong> uses one small set of weights, the <strong>kernel</strong> (7 numbers here),
+and slides it along the input. At each position it takes the weighted sum of the 7 neighbouring values:</p>
+<div class="eq">y[i] = b + Σ<sub>j=0…6</sub> w[j] · x[i + j − 3]</div>
+<p>It is the running mean from chapter 4 with learned weights. The same 7 weights are used at every position
+(<strong>weight sharing</strong>), so a pattern learned in one place is recognised everywhere. A kernel shaped like
+(−1, −1, 2, 2, 2, −1, −1) responds to a narrow peak; one shaped like (−1, −1, −1, 0, 1, 1, 1) responds to a rising
+slope. The network finds useful shapes by itself.</p>
+<ul>
+  <li><strong>Channels.</strong> One kernel detects one kind of pattern. A layer has many kernels (32, 64, …), each
+  producing its own output sequence, called a channel or <strong>feature map</strong>. A kernel in a later layer
+  looks at all channels of the previous layer at once, so its weights have shape [channels in, 7].</li>
+  <li><strong>Padding.</strong> Three zeros are added at each end so the output has the same length as the
+  input.</li>
+  <li><strong>Pooling.</strong> <strong>Max pooling</strong> with size 2 keeps the larger of each pair of
+  neighbours, halving the length. It keeps "was the pattern here?" and discards "exactly at which of two
+  points?".</li>
+  <li><strong>Receptive field.</strong> After pooling, the next convolution's 7 points span 14 original points.
+  Stack six blocks and one value of the last feature map depends on 442 input points. Early layers see peaks; late
+  layers see <em>arrangements</em> of peaks, such as a regular spacing.</li>
+</ul>
+
+<h3>Training</h3>
+<p>The <strong>loss</strong> is one number measuring how wrong the network is. There is no formula for the best
+weights, so we walk downhill: the gradient ∂loss/∂w says how the loss changes when each weight is nudged, and every
+weight is moved a small step against it.</p>
+<div class="eq">w ← w − (learning rate) · ∂loss/∂w</div>
+<p>If you think of the weights as the state of a dynamical system, this is Euler's method on dw/dt = −∇loss. The
+gradient comes from <strong>backpropagation</strong>: the network is a composition of simple operations, PyTorch
+records them on the way forward and applies the chain rule backward. In code it is the single line
+<code>loss.backward()</code>.</p>
+
+<dl>
+<dt>Batch</dt><dd>The gradient is computed on a handful of examples (128 here) and not on all of them. Noisier, far
+cheaper.</dd>
+<dt>Step</dt><dd>One update of the weights from one batch.</dd>
+<dt>Adam / AdamW</dt><dd>A refinement of gradient descent that adapts the step size of each weight using running
+averages of past gradients. AdamW also shrinks all weights slightly at every step (<strong>weight decay</strong>),
+which discourages needlessly large weights.</dd>
+<dt>Overfitting</dt><dd>A network with enough weights can memorise its training examples, noise included. Training
+loss keeps falling while performance on new data gets worse.</dd>
+<dt>Early stopping</dt><dd>Measure the loss on validation data regularly and keep the weights from the moment it
+was lowest.</dd>
+</dl>
+
+<!-- ====================================================================== -->
+<h2 id="features">11. From spectrum to network input (<code>features.py</code>)</h2>
+
+<p>A 27-day spectrum has 660 bins and a 365-day one has 8,930. A network needs one fixed input size. Every spectrum
+is therefore resampled onto the same grid of 2048 points, spaced evenly in <em>log</em> frequency from 1 μHz to
+Nyquist.</p>
+<p>Why logarithmic: the width of the hump and the spacing of the comb both grow roughly in proportion to ν_max. On a
+log axis a star at 20 μHz and a star at 200 μHz look like the same pattern shifted sideways, and "the same pattern,
+shifted" is exactly what a convolution handles well.</p>
+
+<h3>Telling the network how long the observation was</h3>
+<div class="file">src/starpulse/features.py, lines 78–78</div>
+<pre><code>return math.log10(obs_days / 27.0) / math.log10(365.0 / 27.0)</code></pre>
+<p>A number between 0 (27 days) and 1 (365 days), on a log scale. After resampling, the network cannot see the
+original bin width, yet the same star looks smoother or sharper depending on it. So the length is handed over as
+one extra input.</p>
+
+<h3>Resampling without bias</h3>
+<p>Think of the spectrum as a staircase: the power P<sub>k</sub> holds over the whole of bin k. The value of a new
+log bin is the <em>average of the staircase</em> over that bin, which is its integral divided by its width. A
+cumulative sum gives the integral up to any edge, so the integral over a bin is a difference of two values.</p>
+<div class="file">src/starpulse/features.py, lines 127–132, 135–136, 139–142</div>
+<pre><code>lin_edges = linear_bin_edges(freq)  # [F + 1]
+widths = lin_edges[1:] - lin_edges[:-1]  # [F]
+
+# Step 1: C[k] = integral of the spectrum from the first edge to edge k.
+zeros = torch.zeros_like(power[:, :1])
+cumulative = torch.cat([zeros, torch.cumsum(power * widths[None, :], dim=1)], dim=1)
+...
+new_edges = log_bin_edges(grid).clamp(lin_edges[0], lin_edges[-1])  # [G + 1]
+cumulative_new = interpolate_linear(lin_edges, cumulative, new_edges)
+...
+covered = new_edges[1:] - new_edges[:-1]  # [G]
+has_data = covered &gt; 0
+safe_width = torch.where(has_data, covered, torch.ones_like(covered))
+mean_power = (cumulative_new[:, 1:] - cumulative_new[:, :-1]) / safe_width[None, :]</code></pre>
+<ul>
+  <li><code>lin_edges</code> are the F + 1 edges of the original bins and <code>widths</code> their sizes.</li>
+  <li><code>torch.cumsum(power * widths[None, :], dim=1)</code> is the running total of (height × width): the area
+  under the staircase up to each edge. A column of zeros is put in front for the area at the first edge.</li>
+  <li><code>new_edges</code> are the edges of the 2048 log bins, clamped to where data exist.</li>
+  <li><code>interpolate_linear</code> reads the cumulative area at those edges. Linear interpolation is exact here,
+  because the area under a staircase grows linearly inside each step.</li>
+  <li><code>cumulative_new[:, 1:] - cumulative_new[:, :-1]</code> is "area at the upper edge minus area at the lower
+  edge" for every log bin at once. Dividing by the width gives the mean power.</li>
+  <li><code>torch.where(has_data, covered, 1)</code> only avoids dividing by zero for bins with no data; those bins
+  are filled from the nearest data bin a few lines later.</li>
+</ul>
+<div class="note"><strong>Why average power and not log power.</strong> The mean of Exp(1) is 1, so averaged power
+is right on average. But the mean of ln Exp(1) is −0.577, so averaging logarithms would shift the level, by an
+amount that depends on how many bins were averaged, which depends on T. The network would see a fake difference
+between observation lengths.</div>
+
+<h3>Removing the units</h3>
+<div class="file">src/starpulse/features.py, lines 157–161</div>
+<pre><code>median_power = mean_power.median(dim=1, keepdim=True).values
+floored = torch.maximum(mean_power, RELATIVE_POWER_FLOOR * median_power)
+log_power = torch.log10(floored)
+median_log = log_power.median(dim=1, keepdim=True).values
+return (log_power - median_log) / FEATURE_SCALE</code></pre>
+<ul>
+  <li><code>.median(dim=1, keepdim=True).values</code> is the median of each spectrum. <code>keepdim=True</code>
+  keeps the shape [B, 1] so that it broadcasts against [B, G].</li>
+  <li><code>torch.maximum(...)</code> puts a floor under the power at one millionth of the median, so that an
+  unlucky bin close to zero cannot become a huge negative spike after the logarithm.</li>
+  <li><code>torch.log10</code>: power spans several powers of ten; the logarithm makes them comparable.</li>
+  <li>Subtracting each spectrum's own median log power removes the absolute units: a spectrum multiplied by any
+  constant gives exactly the same features. The scale is <em>not</em> normalised per spectrum, so "how far the peaks
+  stand above the background" survives as information.</li>
+</ul>
+<p><code>to_features</code> at the bottom of the file only wires these together: it accepts NumPy arrays or
+tensors, one spectrum or a batch, converts to 64-bit numbers for the cumulative sum (which subtracts two large
+totals), and returns 32-bit features.</p>
+
+<!-- ====================================================================== -->
+<h2 id="model">12. The network and its loss (<code>model.py</code>)</h2>
+
+<h3>What the network predicts</h3>
+<p>For each of ln ν_max and ln Δν the network outputs two numbers: a <strong>mean</strong> and a
+<strong>log-variance</strong>. It is making a claim: "the true value is drawn from a Gaussian with this mean and
+this spread."</p>
+<p>Logarithms because the targets span more than a factor of ten and the natural error is a percentage: an error of
+0.02 in ln ν_max is 2%, whether ν_max is 10 or 250.</p>
+
+<div class="file">src/starpulse/model.py, lines 33–34, 38–41</div>
+<pre><code>LN_NUMAX_CENTRE = 0.5 * (math.log(NUMAX_MIN) + math.log(NUMAX_MAX))
+LN_NUMAX_HALF_RANGE = 0.5 * (math.log(NUMAX_MAX) - math.log(NUMAX_MIN))
+...
+_LN_DNU_LOW = math.log(0.26 * NUMAX_MIN**0.77)
+_LN_DNU_HIGH = math.log(0.26 * NUMAX_MAX**0.77)
+LN_DNU_CENTRE = 0.5 * (_LN_DNU_LOW + _LN_DNU_HIGH)
+LN_DNU_HALF_RANGE = 0.5 * (_LN_DNU_HIGH - _LN_DNU_LOW)</code></pre>
+<div class="file">src/starpulse/model.py, lines 63–66</div>
+<pre><code>ln_values = torch.stack([torch.log(numax), torch.log(dnu)], dim=1)
+centres = _constants_like(TARGET_CENTRES, ln_values)
+half_ranges = _constants_like(TARGET_HALF_RANGES, ln_values)
+return (ln_values - centres) / half_ranges</code></pre>
+<ul>
+  <li>The constants are the midpoint and half-width of the range of ln ν_max (ln 10 to ln 250), and the same for
+  ln Δν using the relation Δν = 0.26 · ν_max<sup>0.77</sup> at the two ends.</li>
+  <li><code>torch.stack([...], dim=1)</code> puts the two [B] tensors side by side into [B, 2]. Column 0 is ν_max
+  and column 1 is Δν, everywhere in the project.</li>
+  <li>The last line maps the targets to roughly −1 … 1. A freshly created network outputs numbers near 0, so
+  targets of that size let training start smoothly. The constants are fixed; they are never fitted to data.</li>
+</ul>
+<div class="file">src/starpulse/model.py, lines 74–78</div>
+<pre><code>centres = _constants_like(TARGET_CENTRES, mean)
+half_ranges = _constants_like(TARGET_HALF_RANGES, mean)
+ln_mean = centres + half_ranges * mean
+sigma_z = torch.exp(0.5 * log_var.clamp(LOG_VAR_MIN, LOG_VAR_MAX))
+return ln_mean, half_ranges * sigma_z</code></pre>
+<p>The way back. <code>centres + half_ranges * mean</code> undoes the normalisation.
+<code>torch.exp(0.5 * log_var)</code> is σ, because exp(½ ln σ²) = σ. Multiplying by the half-range puts σ back in
+ln units, where it reads directly as a relative error.</p>
+
+<h3>The loss: Gaussian negative log-likelihood</h3>
+<p>Mean squared error trains a network to output one number and says nothing about how far off it might be. Here the
+network outputs a distribution, and a good distribution gives high probability to what actually happened. The
+Gaussian density at the true value y is</p>
+<div class="eq">p(y) = 1/√(2πσ²) · exp( −(y − μ)² / (2σ²) )</div>
+<p>Maximising p is the same as minimising −ln p:</p>
+<div class="eq">NLL = ½ · [ ln σ² + (y − μ)² / σ² + ln 2π ]</div>
+<ul>
+  <li><strong>(y − μ)² / σ²</strong>: the squared error divided by the claimed variance. A miss costs less if the
+  network said it was unsure. This pushes σ up where errors are large.</li>
+  <li><strong>ln σ²</strong>: a price for claiming to be unsure. This pushes σ down everywhere.</li>
+  <li><strong>ln 2π</strong>: a constant that keeps the number a true log-probability.</li>
+</ul>
+<p>The two forces balance at the honest σ. Minimise over s = σ² with μ fixed:</p>
+<div class="eq">d/ds [ ln s + (y − μ)²/s ] = 1/s − (y − μ)²/s² = 0 &nbsp;⟹&nbsp; s = (y − μ)²</div>
+<p>Averaged over many similar inputs, the best σ² is their mean squared error, which is what a variance is.</p>
+
+<h3>A worked example</h3>
+<p>The network's estimate of ln Δν is off by 0.04 (4%), so the squared error is 0.0016.</p>
+<div class="scroll"><table>
+<tr><th>Claimed σ</th><th>ln σ²</th><th>(y−μ)²/σ²</th><th>NLL</th><th>Verdict</th></tr>
+<tr><td>0.02</td><td>−7.82</td><td>4.00</td><td>−0.99</td><td>Overconfident: the second term is large</td></tr>
+<tr><td><strong>0.04</strong></td><td>−6.44</td><td>1.00</td><td><strong>−1.80</strong></td><td>Lowest: σ² equals the squared error</td></tr>
+<tr><td>0.08</td><td>−5.05</td><td>0.25</td><td>−1.48</td><td>Too vague: the first term costs more than it saves</td></tr>
+</table></div>
+<p>This is also why the training logs show <em>negative</em> losses such as −1.9: when σ is small, the density at
+the truth is above 1 and its negative logarithm is below 0. Lower is better.</p>
+
+<div class="file">src/starpulse/model.py, lines 96–99</div>
+<pre><code>log_var = log_var.clamp(LOG_VAR_MIN, LOG_VAR_MAX)
+squared_error = (target - mean) ** 2
+per_element = 0.5 * (math.log(2.0 * math.pi) + log_var + squared_error * torch.exp(-log_var))
+return per_element.mean()</code></pre>
+<ul>
+  <li><code>log_var.clamp(-14, 4)</code> limits the predicted log-variance, so one extreme output early in training
+  cannot produce a variance of zero or infinity.</li>
+  <li><code>(target - mean) ** 2</code> is (y − μ)² for every star and both targets at once, shape [B, 2].</li>
+  <li>The third line is the formula term by term. <code>squared_error * torch.exp(-log_var)</code> is the division
+  by σ², written as a multiplication by e<sup>−ln σ²</sup>.</li>
+  <li><code>.mean()</code> averages over everything, giving the single number that is minimised.</li>
+</ul>
+<p><strong>Why predict ln σ² and not σ:</strong> a variance must be positive, and a network's raw output can be any
+real number. e<sup>output</sup> is positive whatever the output is.</p>
+<p><strong>Relation to least squares:</strong> if σ is forced to be the same constant for every example, the first
+and third terms are constants and what is left is the squared error. Mean squared error is Gaussian NLL with a
+fixed σ. Letting σ differ from input to input is called <strong>heteroscedastic</strong> regression.</p>
+
+<h3>One convolution block</h3>
+<div class="file">src/starpulse/model.py, lines 139–147</div>
+<pre><code>def __init__(self, in_channels: int, out_channels: int, kernel_size: int, groups: int):
+    super().__init__()
+    self.conv = nn.Conv1d(in_channels, out_channels, kernel_size, padding=kernel_size // 2)
+    self.norm = nn.GroupNorm(groups, out_channels)
+    self.pool = nn.MaxPool1d(2)
+
+def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+    &quot;&quot;&quot;[B, C_in, L] -&gt; [B, C_out, L / 2].&quot;&quot;&quot;
+    return self.pool(torch.relu(self.norm(self.conv(x))))</code></pre>
+<ul>
+  <li><code>class ConvBlock(nn.Module)</code>: every PyTorch building block is a class built on
+  <code>nn.Module</code>, which keeps track of the weights.</li>
+  <li><code>__init__</code> runs once when the block is created and builds its layers.
+  <code>super().__init__()</code> runs the setup of <code>nn.Module</code> itself.</li>
+  <li><code>nn.Conv1d(in_channels, out_channels, kernel_size, padding=kernel_size // 2)</code> is the convolution of
+  chapter 10: <code>out_channels</code> kernels, each of shape [<code>in_channels</code>, 7]. <code>7 // 2</code> is
+  3, the padding that keeps the length unchanged.</li>
+  <li><code>nn.GroupNorm(groups, out_channels)</code> splits the channels into 8 groups and rescales each group to
+  mean 0 and spread 1, <em>separately for each spectrum</em>. Normalisation keeps the numbers at a healthy size from
+  layer to layer, which makes training much more stable. The more common BatchNorm normalises across the batch,
+  which would let one star's result depend on which other stars happen to be in its batch.</li>
+  <li><code>nn.MaxPool1d(2)</code> halves the length.</li>
+  <li><code>forward</code> is what happens when the block is called. Read it from the inside out: convolution, then
+  normalisation, then ReLU, then pooling. Shape [B, C_in, L] becomes [B, C_out, L/2].</li>
+</ul>
+
+<h3>The whole network</h3>
+<div class="file">src/starpulse/model.py, lines 167–181</div>
+<pre><code>blocks = []
+in_channels = 2  # spectrum + position channel
+for out_channels in cfg.channels:
+    blocks.append(ConvBlock(in_channels, out_channels, cfg.kernel_size, cfg.norm_groups))
+    in_channels = out_channels
+self.blocks = nn.Sequential(*blocks)
+
+self.pool = nn.AdaptiveAvgPool1d(cfg.pool_bins)
+n_pooled = cfg.channels[-1] * cfg.pool_bins
+# &quot;+ 1&quot; is the observation-length feature joined on before the head.
+self.hidden = nn.Linear(n_pooled + 1, cfg.hidden)
+self.out = nn.Linear(cfg.hidden, 4)  # 2 means + 2 log-variances
+
+position = torch.linspace(-1.0, 1.0, cfg.n_grid)
+self.register_buffer(&quot;position&quot;, position, persistent=False)</code></pre>
+<ul>
+  <li><strong>The loop</strong> builds six blocks. <code>in_channels</code> starts at 2 and after each block
+  becomes that block's output count, so the channels go 2 → 32 → 64 → 96 → 128 → 128 → 128.
+  <code>nn.Sequential(*blocks)</code> chains them into one function.</li>
+  <li><code>nn.AdaptiveAvgPool1d(8)</code> averages each channel over 8 equal segments of the frequency axis,
+  whatever the length was. The usual choice is to average over the whole axis, but that would throw away where
+  things were, and ν_max <em>is</em> a position. Eight segments keep a coarse position.</li>
+  <li><code>nn.Linear(n_pooled + 1, cfg.hidden)</code>: 128 channels × 8 segments = 1024 numbers, plus 1 for the
+  observation-length feature, into 128.</li>
+  <li><code>nn.Linear(cfg.hidden, 4)</code>: the output layer. Four numbers: two means and two log-variances.</li>
+  <li><code>position</code> is a ramp from −1 to 1 along the grid. <code>register_buffer</code> stores it with the
+  model (so it moves to the GPU with it) without making it a trainable weight.</li>
+</ul>
+
+<div class="file">src/starpulse/model.py, lines 191–199</div>
+<pre><code>batch = features.shape[0]
+position = self.position[None, :].expand(batch, -1)
+x = torch.stack([features, position], dim=1)  # [B, 2, G]
+x = self.blocks(x)  # [B, C, G / 2^n_blocks]
+x = self.pool(x).flatten(start_dim=1)  # [B, C * pool_bins]
+x = torch.cat([x, obs_feature[:, None]], dim=1)
+x = torch.relu(self.hidden(x))
+out = self.out(x)
+return out[:, :2], out[:, 2:]</code></pre>
+<p>The forward pass, with the shape after each line (B stars, G = 2048):</p>
+<div class="scroll"><table>
+<tr><th>Line</th><th>What it does</th><th>Shape</th></tr>
+<tr><td><code>position = ...expand(batch, -1)</code></td><td>Repeat the ramp for every star in the batch</td><td>[B, 2048]</td></tr>
+<tr><td><code>torch.stack([features, position], dim=1)</code></td><td>Two input channels: the spectrum and the position</td><td>[B, 2, 2048]</td></tr>
+<tr><td><code>self.blocks(x)</code></td><td>Six blocks, each halving the length</td><td>[B, 128, 32]</td></tr>
+<tr><td><code>self.pool(x).flatten(start_dim=1)</code></td><td>Average into 8 segments, then lay out as one row per star</td><td>[B, 1024]</td></tr>
+<tr><td><code>torch.cat([x, obs_feature[:, None]], dim=1)</code></td><td>Append the observation-length number</td><td>[B, 1025]</td></tr>
+<tr><td><code>torch.relu(self.hidden(x))</code></td><td>Fully connected layer and activation</td><td>[B, 128]</td></tr>
+<tr><td><code>self.out(x)</code></td><td>Output layer</td><td>[B, 4]</td></tr>
+<tr><td><code>out[:, :2], out[:, 2:]</code></td><td>First two columns are the means, last two the log-variances</td><td>[B, 2] and [B, 2]</td></tr>
+</table></div>
+
+<div class="note"><strong>Why the position channel.</strong> A convolution uses the same weights everywhere, so by
+construction it cannot know <em>where</em> on the axis it is. But ν_max is precisely the position of the hump.
+Handing the position over as a second channel lets the kernels use it.</div>
+
+<h3>Counting the weights</h3>
+<p>A convolution has (channels in × channels out × 7) weights plus one bias per output channel. A GroupNorm has two
+numbers per channel. Do this once by hand; it is a common interview question.</p>
+<div class="scroll"><table>
+<tr><th>Layer</th><th>Formula</th><th>Count</th></tr>
+<tr><td>Conv 1</td><td>2·32·7 + 32</td><td>480</td></tr>
+<tr><td>Conv 2</td><td>32·64·7 + 64</td><td>14,400</td></tr>
+<tr><td>Conv 3</td><td>64·96·7 + 96</td><td>43,104</td></tr>
+<tr><td>Conv 4</td><td>96·128·7 + 128</td><td>86,144</td></tr>
+<tr><td>Conv 5 and 6</td><td>2 × (128·128·7 + 128)</td><td>229,632</td></tr>
+<tr><td>Six GroupNorms</td><td>2 × (32 + 64 + 96 + 128 + 128 + 128)</td><td>1,152</td></tr>
+<tr><td>Hidden layer</td><td>1025·128 + 128</td><td>131,328</td></tr>
+<tr><td>Output layer</td><td>128·4 + 4</td><td>516</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>506,756</strong></td></tr>
+</table></div>
+<p>The function <code>count_parameters</code> at the bottom of the file adds up <code>p.numel()</code> (the number of
+elements) over all trainable tensors and gives the same number.</p>
+
+<h3>The receptive field, worked out</h3>
+<p>Start with 1 point and a step of 1. Each convolution adds 6 × the current step; each pooling adds 1 × the
+current step and then doubles the step: 7, 8 → 20, 22 → 46, 50 → 98, 106 → 202, 218 → 410, 442. One grid point is a
+factor 1.00276 in frequency, so 442 points span a factor of 3.4. Neighbouring teeth of the comb are 26 to 52 grid
+points apart, so one value in the last feature map sees roughly 9 to 17 teeth. That is enough to measure a
+spacing.</p>
+
+<!-- ====================================================================== -->
+<h2 id="train">13. The training loop (<code>train.py</code>)</h2>
+
+<p>Pre-training uses only simulated stars. Every batch is freshly simulated, so the network never sees the same
+spectrum twice and cannot memorise a training set.</p>
+
+<h3>The settings</h3>
+<p><code>TrainConfig</code> is a dataclass holding every setting: 9000 steps, 128 stars per step, peak learning rate
+2·10⁻³, 200 warm-up steps, gradient clip 5. It is saved inside every checkpoint, so a trained network always carries
+the recipe that made it.</p>
+
+<h3>Reproducible randomness</h3>
+<div class="file">src/starpulse/train.py, lines 86–90</div>
+<pre><code>cpu_generator = torch.Generator().manual_seed(seed)
+if device.type == &quot;cpu&quot;:
+    return cpu_generator, cpu_generator
+device_generator = torch.Generator(device=device).manual_seed(seed)
+return cpu_generator, device_generator</code></pre>
+<p>A <strong>generator</strong> is a stream of random numbers that starts from a <strong>seed</strong>. The same seed
+gives the same stream, so a run can be repeated exactly. PyTorch needs one generator per device: star parameters
+are drawn on the CPU and the noise on the GPU.</p>
+
+<h3>Making one batch</h3>
+<div class="file">src/starpulse/train.py, lines 106–119</div>
+<pre><code>cpu_generator, device_generator = generators
+theta = sample_prior(n, cpu_generator)
+theta_device = {name: value.to(device=device, dtype=torch.float32) for name, value in theta.items()}
+freq = frequency_grid(obs_days).to(device)
+
+with torch.no_grad():
+    mean = mean_psd(freq, theta_device, chunk=sim_chunk)
+    observed = add_noise(mean, device_generator)
+    features = to_features(freq, observed, grid.to(device))
+
+numax = theta[&quot;numax&quot;].to(device=device, dtype=torch.float32)
+dnu = theta[&quot;dnu&quot;].to(device=device, dtype=torch.float32)
+obs_feature = torch.full((n,), obs_length_feature(obs_days), dtype=torch.float32, device=device)
+return Batch(features, obs_feature, normalise_targets(numax, dnu), numax, dnu)</code></pre>
+<ul>
+  <li><code>sample_prior(n, cpu_generator)</code> draws n random stars (chapter 8).</li>
+  <li>The dictionary comprehension moves every parameter to the GPU as 32-bit numbers.</li>
+  <li><code>frequency_grid(obs_days)</code> is the grid for this observation length.</li>
+  <li>Inside <code>torch.no_grad()</code>: mean spectrum, then noise, then features. We do not need derivatives
+  with respect to the simulated data, and switching the recording off saves memory.</li>
+  <li><code>torch.full((n,), value)</code> makes a tensor of n copies of the observation-length feature.</li>
+  <li>The result is a <code>Batch</code>: the features, the observation feature, the normalised targets, and the
+  true values in μHz for measuring errors.</li>
+</ul>
+
+<h3>The learning-rate schedule</h3>
+<div class="file">src/starpulse/train.py, lines 147–150</div>
+<pre><code>if step &lt; config.warmup_steps:
+    return config.learning_rate * (step + 1) / config.warmup_steps
+progress = (step - config.warmup_steps) / max(1, config.steps - config.warmup_steps)
+return 0.5 * config.learning_rate * (1.0 + math.cos(math.pi * progress))</code></pre>
+<ul>
+  <li><strong>Warm-up:</strong> for the first 200 steps the learning rate rises linearly from nearly 0. The
+  variance outputs are random at the start, and large steps then could wreck the network.</li>
+  <li><strong>Cosine decay:</strong> afterwards, <code>progress</code> runs from 0 to 1 and the rate follows
+  ½(1 + cos(π · progress)), a smooth fall from the peak to 0. Small steps at the end let the weights settle.</li>
+</ul>
+
+<h3>One gradient step</h3>
+<div class="file">src/starpulse/train.py, lines 184–190</div>
+<pre><code>mean, log_var = model(batch.features, batch.obs_feature)
+loss = gaussian_nll(mean, log_var, batch.targets)
+optimizer.zero_grad()
+loss.backward()
+torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
+optimizer.step()
+return loss.item()</code></pre>
+<p>These seven lines are the heart of all neural-network training.</p>
+<ol>
+  <li><code>model(batch.features, batch.obs_feature)</code>: the <strong>forward pass</strong>.</li>
+  <li><code>gaussian_nll(...)</code>: how wrong was it?</li>
+  <li><code>optimizer.zero_grad()</code>: clear the gradients from the previous step. PyTorch adds gradients up
+  unless told otherwise.</li>
+  <li><code>loss.backward()</code>: the <strong>backward pass</strong>. Compute the derivative of the loss with
+  respect to each of the 506,756 weights.</li>
+  <li><code>clip_grad_norm_(..., grad_clip)</code>: if the gradient vector is longer than 5, shrink it to length 5,
+  keeping its direction. One strange batch cannot throw the weights far away.</li>
+  <li><code>optimizer.step()</code>: move every weight a small step downhill (the AdamW rule).</li>
+  <li><code>loss.item()</code>: return the loss as a plain number for the log.</li>
+</ol>
+
+<h3>Training one network</h3>
+<div class="file">src/starpulse/train.py, lines 247–252</div>
+<pre><code>torch.manual_seed(seed)  # fixes the initial weights
+generators = make_generators(seed, device)  # fixes the training stars
+model = StarPulseNet(model_config).to(device)
+optimizer = torch.optim.AdamW(
+    model.parameters(), lr=train_config.learning_rate, weight_decay=train_config.weight_decay
+)</code></pre>
+<ul>
+  <li><code>torch.manual_seed(seed)</code> fixes the random initial weights.</li>
+  <li><code>StarPulseNet(model_config).to(device)</code> creates the network and moves it to the GPU.</li>
+  <li><code>torch.optim.AdamW(model.parameters(), ...)</code> creates the optimiser and hands it the list of
+  weights it is allowed to change.</li>
+</ul>
+<div class="file">src/starpulse/train.py, lines 266–276</div>
+<pre><code>for step in range(train_config.steps):
+    for group in optimizer.param_groups:
+        group[&quot;lr&quot;] = learning_rate_at(step, train_config)
+
+    # One observation length per batch, drawn with the seeded generator.
+    choice = torch.randint(len(OBS_LENGTHS_DAYS), (1,), generator=generators[0]).item()
+    obs_days = OBS_LENGTHS_DAYS[choice]
+    batch = simulate_batch(
+        train_config.batch_size, obs_days, generators, device, grid, train_config.sim_chunk
+    )
+    recent_losses.append(train_step(model, optimizer, batch, train_config.grad_clip))</code></pre>
+<ul>
+  <li>The two lines at the top set this step's learning rate from the schedule.</li>
+  <li><code>torch.randint(...)</code> picks one of the five observation lengths at random; every batch has a single
+  length, because all spectra in a batch must share a frequency grid.</li>
+  <li>Then: simulate a batch and take one gradient step. That is the whole loop, 9000 times.</li>
+</ul>
+<p>Every 1000 steps the loop also calls <code>validation_metrics</code>, which measures the loss and the median
+errors on a <em>fixed</em> set of simulated stars (256 per length, made once from a seed no training run uses).
+Because the set is fixed, its loss can be compared between steps and between ensemble members.
+<code>model.eval()</code> and <code>model.train()</code> around it switch layers that behave differently in the two
+modes; this network has none, but it is a habit worth keeping.</p>
+
+<h3>Saving</h3>
+<div class="file">src/starpulse/train.py, lines 202–216</div>
+<pre><code>torch.save(
+    {
+        &quot;model_state&quot;: model.state_dict(),
+        &quot;model_config&quot;: model.config.to_dict(),
+        &quot;train_config&quot;: asdict(train_config),
+        &quot;grid&quot;: {
+            &quot;n_points&quot;: model.config.n_grid,
+            &quot;f_min&quot;: train_config.f_min,
+            &quot;f_max&quot;: train_config.f_max,
+        },
+        &quot;seed&quot;: seed,
+        &quot;val&quot;: val,
+    },
+    path,
+)</code></pre>
+<p>A <strong>checkpoint</strong> is a dictionary written to disk. <code>model.state_dict()</code> is all the weights
+by name. Next to them go the model settings, the training settings and the feature grid, so the network can be
+rebuilt and fed correctly later without guessing.</p>
+
+<h3>The ensemble</h3>
+<p><code>train_ensemble</code> calls <code>train_member</code> five times with seeds 0 to 4. Each member gets
+different initial weights and different training stars, and all share the validation set. On the GPU this took
+about 23 minutes.</p>
+
+<!-- ====================================================================== -->
+<h2 id="predict">14. The ensemble and the answer (<code>predict.py</code>)</h2>
+
+<h3>Two kinds of uncertainty</h3>
+<ul>
+  <li><strong>Aleatoric</strong>: the data are noisy. Even a perfect model could not do better with this spectrum.
+  This is the σ each network predicts.</li>
+  <li><strong>Epistemic</strong>: the model itself is unsure, because it has seen too few examples like this one. A
+  single network cannot report this about itself.</li>
+</ul>
+<p>A <strong>deep ensemble</strong> exposes the second kind: train the same network five times from different
+starting points. Where the data determine the answer, all five agree. Where they do not, the five disagree, and the
+spread of their answers measures the model's own uncertainty.</p>
+<p>Each member gives a Gaussian N(m<sub>i</sub>, s<sub>i</sub>²). Treating the ensemble as an equal mixture of them,
+the <strong>law of total variance</strong> gives</p>
+<div class="eq">total variance = mean of s<sub>i</sub>² + variance of the m<sub>i</sub></div>
+
+<h3>Loading a network back</h3>
+<div class="file">src/starpulse/predict.py, lines 62–67</div>
+<pre><code>checkpoint = torch.load(path, map_location=device, weights_only=True)
+model = StarPulseNet(ModelConfig.from_dict(checkpoint[&quot;model_config&quot;]))
+model.load_state_dict(checkpoint[&quot;model_state&quot;])
+model.to(device)
+model.eval()
+return model, checkpoint[&quot;grid&quot;]</code></pre>
+<ul>
+  <li><code>torch.load</code> reads the checkpoint dictionary. <code>map_location=device</code> places the tensors
+  on the chosen device; <code>weights_only=True</code> refuses to load anything except plain data.</li>
+  <li>The network is rebuilt from the saved settings, then <code>load_state_dict</code> copies the saved weights
+  into it.</li>
+  <li><code>model.eval()</code> puts it in prediction mode.</li>
+</ul>
+
+<h3>Combining the members</h3>
+<div class="file">src/starpulse/predict.py, lines 93–106</div>
+<pre><code>member_means = []
+member_sigmas = []
+with torch.no_grad():
+    for model in self.models:
+        ln_mean, ln_sigma = denormalise(*model(features, obs_feature))
+        member_means.append(ln_mean)
+        member_sigmas.append(ln_sigma)
+means = torch.stack(member_means)  # [M, B, 2]
+sigmas = torch.stack(member_sigmas)  # [M, B, 2]
+
+ln_mean = means.mean(dim=0)
+aleatoric_var = (sigmas**2).mean(dim=0)
+epistemic_var = ((means - ln_mean[None]) ** 2).mean(dim=0)
+total_var = aleatoric_var + epistemic_var</code></pre>
+<ul>
+  <li>The loop runs each member and converts its output to (mean of ln value, σ of ln value).
+  <code>denormalise(*model(...))</code>: the <code>*</code> unpacks the two outputs of the model into the two
+  arguments of <code>denormalise</code>.</li>
+  <li><code>torch.stack(member_means)</code> piles five [B, 2] tensors into one [5, B, 2] tensor.</li>
+  <li><code>means.mean(dim=0)</code> averages over the members: the ensemble's answer.</li>
+  <li><code>(sigmas**2).mean(dim=0)</code> is the aleatoric variance: the average of what the members claim.</li>
+  <li><code>((means - ln_mean[None]) ** 2).mean(dim=0)</code> is the epistemic variance: how far the members' means
+  scatter around the ensemble mean.</li>
+  <li>The total is their sum.</li>
+</ul>
+
+<h3>One real spectrum</h3>
+<div class="file">src/starpulse/predict.py, lines 125–135</div>
+<pre><code>freq = np.asarray(freq, dtype=np.float64)
+power = np.asarray(power, dtype=np.float64)
+# Real spectra can contain NaNs or non-positive values; drop those bins.
+good = np.isfinite(freq) &amp; np.isfinite(power) &amp; (power &gt; 0)
+if good.sum() &lt; 16:
+    raise ValueError(&quot;spectrum has fewer than 16 usable frequency bins&quot;)
+
+features = to_features(freq[good], power[good], self.grid.numpy())
+obs_feature = np.array([obs_length_feature(obs_days)], dtype=np.float32)
+batch = self.predict_batch(features[None, :], obs_feature)
+return summarise_one(batch, index=0)</code></pre>
+<ul>
+  <li><code>good</code> marks bins that are finite and positive; real spectra can contain bad values.</li>
+  <li><code>to_features(...)</code> turns the spectrum into the 2048 numbers.</li>
+  <li><code>features[None, :]</code> adds a batch axis of length 1, because the network always expects a
+  batch.</li>
+  <li><code>summarise_one</code> turns row 0 of the result into a dictionary of plain numbers for the app:
+  ν_max = exp(mean), the σ values, the intervals, each member's answer, and the abstention decision.</li>
+</ul>
+<div class="file">src/starpulse/predict.py, lines 140–140</div>
+<pre><code>return [math.exp(ln_mean - z * sigma), math.exp(ln_mean + z * sigma)]</code></pre>
+<p>The interval is symmetric in ln space, so in μHz it is "times or divided by" a factor. z = 1 gives the 68%
+interval and z = 1.96 the 95% interval.</p>
+
+<h3>Declining to answer</h3>
+<div class="file">src/starpulse/predict.py, lines 155–169</div>
+<pre><code>reasons = []
+if dnu_rel_sigma &gt; ABSTAIN_DNU_REL_SIGMA:
+    reasons.append(
+        f&quot;dnu uncertainty {100 * dnu_rel_sigma:.1f}% exceeds &quot;
+        f&quot;{100 * ABSTAIN_DNU_REL_SIGMA:.0f}% threshold&quot;
+    )
+# Largest distance of any member from the ensemble mean, in sigmas.
+disagreement = np.abs(member_ln_mean - ln_mean[None, :]) / sigma_aleatoric[None, :]
+if float(disagreement.max()) &gt; ABSTAIN_MEMBER_DISAGREEMENT_SIGMA:
+    reasons.append(
+        f&quot;ensemble members disagree by {float(disagreement.max()):.1f} sigma&quot;
+    )
+if not (NUMAX_MIN &lt;= numax &lt;= NUMAX_MAX):
+    reasons.append(&quot;nu_max estimate outside the trained range 10-250 uHz&quot;)
+return reasons</code></pre>
+<p>Three reasons to abstain, collected in a list (an empty list means "answer"):</p>
+<ol>
+  <li>The total relative uncertainty on Δν is above 5%. Mass goes as Δν⁻⁴, so 5% in Δν is already 20% in
+  mass.</li>
+  <li>Some member's answer lies more than 3 σ from the ensemble mean. The <code>disagreement</code> line computes
+  that distance for every member and both targets at once.</li>
+  <li>The estimated ν_max is outside 10 to 250 μHz, the range the network was trained on.</li>
+</ol>
+<div class="warn"><strong>Placeholders.</strong> The numbers 5% and 3 σ were picked by hand. The project's rules
+require thresholds to be chosen on validation stars, which is Phase 4 and not done yet.</div>
+
+<h3>Putting a predictor together</h3>
+<p><code>load_predictor(folder)</code> finds every <code>member_*.pt</code> in a folder, loads each one, checks
+that all were trained on the same feature grid (and raises an error if not), and returns a <code>Predictor</code>.
+The same function loads <code>checkpoints/</code> (simulated stars only) or <code>checkpoints_finetuned/</code>.</p>
+
+<!-- ====================================================================== -->
+<h2 id="finetune">15. Fine-tuning on real stars (<code>real_dataset.py</code>, <code>finetune.py</code>)</h2>
+
+<p>The simulator is not the sky: real stars have mixed modes, irregular combs, instrument noise and a detrending
+filter. <strong>Fine-tuning</strong> means continuing to train the already-trained network, gently, on real chunks
+whose labels come from the catalog. Why not train on real stars from the start? Two hundred stars cannot teach half
+a million weights. The simulated stars teach the physics; the real stars correct the details.</p>
+
+<h3>Loading the real chunks</h3>
+<div class="file">src/starpulse/real_dataset.py, lines 65–75</div>
+<pre><code>table = load_table(name)
+cache_path = PROCESSED_DIR / f&quot;{name}_features.npz&quot;
+if cache_path.exists():
+    with np.load(cache_path) as saved:
+        same_rows = saved[&quot;features&quot;].shape == (len(table), len(grid))
+        same_grid = same_rows and np.allclose(saved[&quot;grid&quot;], grid.numpy())
+        if same_grid:
+            return table, saved[&quot;features&quot;]
+features = compute_features(table, grid)
+np.savez_compressed(cache_path, features=features, grid=grid.numpy())
+return table, features</code></pre>
+<ul>
+  <li><code>load_table</code> reads the table with one row per chunk (star, length, labels, split, where the
+  spectrum is stored).</li>
+  <li>Computing features for 7,334 chunks takes about a minute, so the result is cached in an <code>.npz</code>
+  file. The cache is used only if it has the right number of rows and was made with the same grid
+  (<code>np.allclose</code> compares arrays up to rounding).</li>
+</ul>
+<div class="file">src/starpulse/real_dataset.py, lines 82–93</div>
+<pre><code>rows = (table[&quot;split&quot;] == split).to_numpy()
+part = table[rows].reset_index(drop=True)
+obs_days = part[&quot;obs_days&quot;].to_numpy()
+obs_feature = [obs_length_feature(float(days)) for days in obs_days]
+return RealChunks(
+    features=torch.tensor(features[rows], dtype=torch.float32, device=device),
+    obs_feature=torch.tensor(obs_feature, dtype=torch.float32, device=device),
+    obs_days=obs_days,
+    numax=torch.tensor(part[&quot;numax&quot;].to_numpy(), dtype=torch.float32, device=device),
+    dnu=torch.tensor(part[&quot;dnu&quot;].to_numpy(), dtype=torch.float32, device=device),
+    table=part,
+)</code></pre>
+<ul>
+  <li><code>rows</code> is True for the chunks whose star is in the requested split. This single line is where the
+  split by star is enforced for the network.</li>
+  <li>Everything is converted to tensors on the GPU and bundled into a <code>RealChunks</code> object, in which row
+  i of every array is the same chunk.</li>
+</ul>
+
+<h3>Sampling real chunks fairly</h3>
+<div class="file">src/starpulse/finetune.py, lines 71–76</div>
+<pre><code>lengths = list(by_length.keys())
+rows = np.zeros(n, dtype=np.int64)
+for i in range(n):
+    candidates = by_length[lengths[rng.integers(len(lengths))]]
+    rows[i] = candidates[rng.integers(len(candidates))]
+return rows</code></pre>
+<p>A star gives 13 chunks of 27 days and one of 365. Picking rows uniformly would show the network 27-day chunks far
+more often. So each pick first chooses a <em>length</em> at random (<code>rng.integers(len(lengths))</code> is a
+random position in the list), then a random chunk of that length. Every length gets equal weight.</p>
+
+<h3>Starting from the pre-trained weights</h3>
+<div class="file">src/starpulse/finetune.py, lines 116–129</div>
+<pre><code>checkpoint = torch.load(
+    source_dir / f&quot;member_{member_index}.pt&quot;, map_location=device, weights_only=True
+)
+model = StarPulseNet(ModelConfig.from_dict(checkpoint[&quot;model_config&quot;])).to(device)
+model.load_state_dict(checkpoint[&quot;model_state&quot;])  # start from the pre-trained weights
+model.train()
+
+optimizer = torch.optim.AdamW(
+    model.parameters(), lr=config.learning_rate, weight_decay=config.weight_decay
+)
+# Reuse the warm-up + cosine schedule of pre-training with our own numbers.
+schedule = TrainConfig(
+    steps=config.steps, learning_rate=config.learning_rate, warmup_steps=config.warmup_steps
+)</code></pre>
+<ul>
+  <li>The first block is the same as <code>load_member</code>, except that it ends with
+  <code>model.train()</code>.</li>
+  <li>The learning rate is 2·10⁻⁴, ten times below pre-training. We want to adjust what the network knows, not
+  erase it.</li>
+  <li>The warm-up and cosine schedule is reused by building a <code>TrainConfig</code> with the fine-tuning
+  numbers.</li>
+</ul>
+<div class="file">src/starpulse/finetune.py, lines 137–140</div>
+<pre><code>before = real_validation_metrics(model, val_chunks)
+best_nll = before[&quot;nll&quot;]
+best_step = 0
+best_state = copy.deepcopy(model.state_dict())</code></pre>
+<p>Before any training, measure the loss on the real validation stars and remember the current weights as "best so
+far". <code>copy.deepcopy</code> makes an independent copy; without it, <code>best_state</code> would keep pointing
+at the live weights and change as they change.</p>
+
+<h3>One fine-tuning step</h3>
+<div class="file">src/starpulse/finetune.py, lines 149–171</div>
+<pre><code>rows = torch.as_tensor(
+    sample_real_rows(by_length, config.real_per_batch, rng), device=device
+)
+features = train_chunks.features[rows]
+obs_feature = train_chunks.obs_feature[rows]
+targets = real_targets[rows]
+
+# Synthetic half: fresh simulated stars at one random observation length.
+if config.synthetic_per_batch &gt; 0:
+    obs_days = OBS_LENGTHS_DAYS[rng.integers(len(OBS_LENGTHS_DAYS))]
+    synthetic = simulate_batch(
+        config.synthetic_per_batch, obs_days, generators, device, grid
+    )
+    features = torch.cat([features, synthetic.features])
+    obs_feature = torch.cat([obs_feature, synthetic.obs_feature])
+    targets = torch.cat([targets, synthetic.targets])
+
+mean, log_var = model(features, obs_feature)
+loss = gaussian_nll(mean, log_var, targets)
+optimizer.zero_grad()
+loss.backward()
+torch.nn.utils.clip_grad_norm_(model.parameters(), config.grad_clip)
+optimizer.step()</code></pre>
+<ul>
+  <li><strong>Real half.</strong> 64 row numbers from the fair sampler. <code>train_chunks.features[rows]</code>
+  picks those rows: indexing a tensor with a list of row numbers.</li>
+  <li><strong>Synthetic half.</strong> 64 freshly simulated stars. <code>torch.cat</code> appends them to the real
+  ones, giving a batch of 128.</li>
+  <li>The last six lines are the same gradient step as in chapter 13.</li>
+</ul>
+<div class="note"><strong>Why mix in simulated stars.</strong> This is called <strong>rehearsal</strong>. Two hundred
+real stars are easy to memorise, and a network trained only on them would also start forgetting the general rule.
+The simulated half keeps reminding it.</div>
+
+<h3>Early stopping</h3>
+<div class="file">src/starpulse/finetune.py, lines 173–181</div>
+<pre><code>if (step + 1) % config.val_every == 0 or step + 1 == config.steps:
+    val = real_validation_metrics(model, val_chunks)
+    history.append(
+        {&quot;step&quot;: step + 1, &quot;val_nll&quot;: val[&quot;nll&quot;], &quot;val_per_length&quot;: val[&quot;per_length&quot;]}
+    )
+    if val[&quot;nll&quot;] &lt; best_nll:  # early stopping: remember the best weights
+        best_nll = val[&quot;nll&quot;]
+        best_step = step + 1
+        best_state = copy.deepcopy(model.state_dict())</code></pre>
+<p>Every 100 steps: measure the loss on the validation stars, and if it is the lowest so far, remember these
+weights. At the end, the remembered weights are saved, not the last ones.</p>
+<div class="file">src/starpulse/finetune.py, lines 190–200</div>
+<pre><code>checkpoint[&quot;model_state&quot;] = best_state
+checkpoint[&quot;finetune&quot;] = {
+    &quot;config&quot;: asdict(config),
+    &quot;best_step&quot;: best_step,
+    &quot;val_nll_before&quot;: before[&quot;nll&quot;],
+    &quot;val_nll_after&quot;: best_nll,
+    &quot;n_train_chunks&quot;: len(train_chunks),
+    &quot;n_val_chunks&quot;: len(val_chunks),
+}
+target_dir.mkdir(parents=True, exist_ok=True)
+torch.save(checkpoint, target_dir / f&quot;member_{member_index}.pt&quot;)</code></pre>
+<p>The fine-tuned network is saved in the same format as the original, with an extra <code>"finetune"</code> entry
+recording what was done, and into a <em>different folder</em>. The originals stay untouched, so both versions can be
+evaluated and the difference between them measured.</p>
+
+<div class="warn"><strong>Which stars are used for what.</strong> Gradients come only from train stars. Validation
+stars decide when to stop. Test stars are never loaded by this file: <code>finetune_ensemble</code> calls
+<code>select_split</code> for <code>"train"</code> and <code>"val"</code> only.</div>
+
+<!-- ====================================================================== -->
+<h2 id="scaling">16. Mass and radius (<code>scaling.py</code>)</h2>
+
+<p>Δν measures the star's mean density (Δν² ∝ M/R³), and ν_max follows its surface gravity and temperature
+(ν_max ∝ M / (R² √T)). Solving the two for M and R, relative to the Sun:</p>
+<div class="eq">R ∝ ν_max · Δν⁻² · T<sup>0.5</sup> &nbsp;&nbsp;&nbsp;&nbsp; M ∝ ν_max³ · Δν⁻⁴ · T<sup>1.5</sup></div>
+<div class="file">src/starpulse/scaling.py, lines 35–38</div>
+<pre><code>numax_ratio = numax / NUMAX_SUN
+dnu_ratio = dnu / DNU_SUN
+teff_ratio = teff / TEFF_SUN
+return numax_ratio**3 * dnu_ratio**-4 * teff_ratio**1.5</code></pre>
+<p>The formula, with each quantity divided by its solar value first. It uses only <code>/</code>, <code>*</code>
+and <code>**</code>, so it works unchanged on single numbers, NumPy arrays and tensors.</p>
+<p>For a power law y = x<sup>a</sup>, a small relative error in x is multiplied by |a|. So <strong>2% in Δν becomes
+8% in mass</strong>. That is why an honest error bar on Δν matters so much.</p>
+<div class="file">src/starpulse/scaling.py, lines 80–85</div>
+<pre><code>rng = np.random.default_rng(seed)
+teff_samples = teff + teff_err * rng.standard_normal(numax.shape)
+
+mass_samples = mass(numax, dnu, teff_samples)
+radius_samples = radius(numax, dnu, teff_samples)
+return {&quot;mass&quot;: summarise(mass_samples), &quot;radius&quot;: summarise(radius_samples)}</code></pre>
+<p><strong>Monte Carlo propagation.</strong> Instead of an error formula, draw many plausible values of ν_max, Δν
+and temperature, push each set through the relations, and look at the spread of the results.
+<code>rng.standard_normal(shape)</code> draws standard Gaussian numbers, so the first line gives temperatures
+scattered around <code>teff</code> with spread <code>teff_err</code>. <code>summarise</code> reports the median and
+the 16th and 84th percentiles. This handles the skewness of steep power laws with no approximation.</p>
+
+<!-- ====================================================================== -->
+<h2 id="others">17. The other scripts, the app and the tests</h2>
+
+<p>These files contain no new ideas. Each calls the functions above in order and writes results. Know what each is
+for; you do not need them line by line.</p>
+
+<div class="scroll"><table>
+<tr><th>Script</th><th>What it does</th><th>Writes</th></tr>
+<tr><td><code>fetch_catalog.py</code></td><td>Downloads the catalog and prints its real column names, so the code can be checked against them</td><td><code>data/catalog/</code></td></tr>
+<tr><td><code>plot_synthetic_examples.py</code></td><td>Simulates three stars at 27 and 365 days and plots the noisy spectrum over the mean model</td><td><code>synthetic_examples.png</code></td></tr>
+<tr><td><code>plot_crb.py</code></td><td>Computes the Cramér–Rao bound for three typical stars at each length and fits the slope</td><td><code>crb_vs_obs_length.png</code></td></tr>
+<tr><td><code>train_synthetic.py</code></td><td>Reads <code>--steps</code> and <code>--members</code> from the command line and calls <code>train_ensemble</code></td><td><code>checkpoints/</code></td></tr>
+<tr><td><code>eval_synthetic.py</code></td><td>Error and coverage on fresh simulated stars from a seed never used in training</td><td><code>synthetic_eval.png</code></td></tr>
+<tr><td><code>build_pilot_dataset.py</code></td><td>Selects stars, downloads them, cuts chunks, stores spectra, runs the baseline on every chunk</td><td><code>data/processed/</code>, <code>real_300.png</code></td></tr>
+<tr><td><code>finetune_real.py</code></td><td>Calls <code>finetune_ensemble</code> and prints the validation loss before and after</td><td><code>checkpoints_finetuned/</code></td></tr>
+<tr><td><code>eval_real.py</code></td><td>Baseline, simulated-only network and fine-tuned network on the same validation chunks</td><td><code>real_val_comparison.png</code></td></tr>
+<tr><td><code>eval_pilot_sim2real.py</code></td><td>An earlier, smaller version of <code>eval_real.py</code> for the 12-star pilot</td><td>prints a table</td></tr>
+<tr><td><code>build_study_guide_pdf.py</code></td><td>Builds this book and the study guide</td><td><code>docs/</code></td></tr>
+</table></div>
+
+<h3>The core of the dataset builder</h3>
+<div class="file">scripts/build_pilot_dataset.py, lines 72–73, 77–82</div>
+<pre><code>star = download_light_curve(kic, n_quarters=n_quarters)
+time_days, flux_ppm = detrend(star[&quot;time&quot;], star[&quot;flux&quot;], star[&quot;quarter&quot;])
+...
+for obs_days in OBS_LENGTHS_DAYS:
+    chunks = cut_chunks(time_days, flux_ppm, obs_days)
+    for chunk_index, (chunk_time, chunk_flux) in enumerate(chunks):
+        freq, psd = power_spectrum(chunk_time, chunk_flux, obs_days=obs_days)
+        arrays[f&quot;freq_{obs_days:03d}d&quot;] = freq
+        arrays[spectrum_key(obs_days, chunk_index)] = psd</code></pre>
+<p>The four functions of chapter 5, in order, inside two loops: for every observation length, cut the light curve
+into chunks; for every chunk, compute its spectrum and store it under a name such as <code>psd_027d_03</code>. All
+spectra of one star go into one compressed <code>.npz</code> file. A star that cannot be downloaded is recorded
+with its reason, not silently skipped (7 of 300 had no four consecutive quarters).</p>
+
+<h3>The core of the evaluation</h3>
+<div class="file">scripts/eval_real.py, lines 45–48</div>
+<pre><code>ln_true = np.log(np.stack([chunks.numax.cpu().numpy(), chunks.dnu.cpu().numpy()], axis=1))
+# z = (truth - prediction) / sigma. If the error bars are honest, z is N(0, 1).
+z = (ln_true - result[&quot;ln_mean&quot;]) / result[&quot;sigma_total&quot;]
+rel_err = np.abs(np.exp(result[&quot;ln_mean&quot;] - ln_true) - 1.0)</code></pre>
+<ul>
+  <li><code>ln_true</code>: the catalog values as logarithms, shape [N, 2].</li>
+  <li><code>z</code> is the error measured in units of the claimed σ. If the claims are honest, z follows a standard
+  normal distribution, so |z| ≤ 1 about 68% of the time. The fraction of chunks where that holds is the
+  <strong>coverage</strong>.</li>
+  <li><code>rel_err</code> is |estimate / truth − 1|, the relative error.</li>
+</ul>
+<p>The script's <code>--split</code> option accepts only <code>train</code> or <code>val</code>. Evaluating on the
+test stars is deliberately not offered.</p>
+
+<h3>The app</h3>
+<p><code>app/server.py</code> is a small web server (FastAPI). It has two addresses: <code>/api/meta</code> reports
+what is available, and <code>/api/simulate</code> takes a star's parameters and an observation length, simulates a
+spectrum, runs the ensemble, computes the Cramér–Rao bound and the mass and radius, and returns everything as JSON.
+The page in <code>app/static/</code> (HTML, CSS and JavaScript) draws it. If no trained network is found, the server
+uses <code>app/stub.py</code> and labels every number as a placeholder. The app currently loads the simulated-only
+networks.</p>
+
+<h3>The tests</h3>
+<p>Each file in <code>tests/</code> contains small functions starting with <code>test_</code>. Running
+<code>pytest</code> calls all of them and reports any whose <code>assert</code> statement is false. The ones worth
+knowing:</p>
+<ul>
+  <li><strong>Simulator:</strong> the average of many noisy spectra equals the mean model; peaks sit at the
+  asymptotic frequencies.</li>
+  <li><strong>Units:</strong> a real-data spectrum of white noise integrates to its variance, on the same grid as the
+  simulator.</li>
+  <li><strong>Fisher:</strong> the bound falls as T<sup>−1/2</sup> at long T.</li>
+  <li><strong>Splits:</strong> no star is in two splits; a star's split does not change when stars are added.</li>
+  <li><strong>Model:</strong> the loss matches a value computed by hand; output shapes are right.</li>
+  <li><strong>Fine-tuning:</strong> the sampler gives each observation length equal weight.</li>
+</ul>
+
+<!-- ====================================================================== -->
+<h2 id="results">18. Reading the results</h2>
+
+<h3>The measures</h3>
+<dl>
+<dt>Median absolute relative error</dt><dd>The middle value of |estimate/truth − 1|. Describes a typical case and
+ignores outliers.</dd>
+<dt>Bad rate</dt><dd>The share of chunks more than 10% off. Shows what the median hides.</dd>
+<dt>Coverage</dt><dd>The share of chunks whose true value lies inside the stated 68% (or 95%) interval. Below the
+target means overconfident.</dd>
+<dt>Abstention rate</dt><dd>How often the network declines.</dd>
+</dl>
+
+<h3>The 300-star run, validation stars only</h3>
+<p>293 stars were processed: 200 train, 51 validation, 42 test, 7,334 chunks in all. The table is for Δν on the 51
+validation stars (1,301 chunks).</p>
+<div class="scroll"><table>
+<tr><th>Days</th><th>Baseline error</th><th>Simulated-only error</th><th>Fine-tuned error</th><th>68% coverage, simulated-only</th><th>68% / 95% coverage, fine-tuned</th><th>Fine-tuned more than 10% off</th></tr>
+<tr><td>27</td><td>65%</td><td>2.8%</td><td>2.4%</td><td>58%</td><td>68% / 92%</td><td>16%</td></tr>
+<tr><td>54</td><td>16%</td><td>1.9%</td><td>1.4%</td><td>58%</td><td>65% / 89%</td><td>9%</td></tr>
+<tr><td>80</td><td>8.3%</td><td>1.3%</td><td>1.1%</td><td>56%</td><td>68% / 89%</td><td>9%</td></tr>
+<tr><td>180</td><td>1.9%</td><td>0.8%</td><td>0.7%</td><td>61%</td><td>71% / 88%</td><td>6%</td></tr>
+<tr><td>365</td><td>0.9%</td><td>0.8%</td><td>0.5%</td><td>60%</td><td>64% / 92%</td><td>4%</td></tr>
+</table></div>
+
+<img src="../outputs/real_val_comparison.png" alt="Baseline, simulated-only and fine-tuned networks on validation stars">
+
+<h3>What it says</h3>
+<ul>
+  <li><strong>The gap between simulation and reality is mostly in the error bars.</strong> The network that never saw
+  a real star was nearly as accurate, but its 68% intervals held the truth only 56 to 61% of the time. Fine-tuning
+  brought that to 64 to 71%.</li>
+  <li><strong>The 95% intervals are still too narrow</strong> (88 to 92%). When the network is wrong it is sometimes
+  very wrong, which a Gaussian does not describe. At 27 days the median error is 2.4% and yet 16% of chunks are
+  more than 10% off.</li>
+  <li><strong>Early stopping did its job.</strong> Every member was best between steps 400 and 1,000 of 2,000, and
+  got worse on validation afterwards.</li>
+  <li><strong>The network is doing more than applying the ν_max–Δν relation.</strong> That relation with the
+  <em>catalog</em> ν_max gives 4.5% on these stars; the network gets 2.4% from the spectrum. This is evidence, not
+  proof, that it reads the comb.</li>
+</ul>
+
+<h3>What is still wrong</h3>
+<ul>
+  <li><strong>Slightly optimistic numbers.</strong> Early stopping chose its step on the same validation stars the
+  table uses. The clean numbers come from the test stars, once.</li>
+  <li><strong>Weak baseline</strong> (chapter 7). The size of the gap at short lengths is not yet a fair
+  number.</li>
+  <li><strong>Prior leakage</strong> (chapters 8 and 9) has been seen and not yet investigated directly.</li>
+  <li><strong>Label floor.</strong> The catalog's own uncertainty is about 0.4% for Δν and 1.3% for ν_max, so
+  nothing better can be claimed at 365 days.</li>
+  <li><strong>Small sample.</strong> 51 stars, and chunks of one star are not independent.</li>
+  <li><strong>Unverified simulator relations</strong> and <strong>placeholder abstention thresholds</strong>.</li>
+</ul>
+<p>Being able to list these, and say why each matters, is worth more in an interview than any single number.</p>
+
+<!-- ====================================================================== -->
+<h2 id="glossary">19. Glossary</h2>
+<dl>
+<dt>Abstention</dt><dd>Declining to give an answer when the data cannot support one.</dd>
+<dt>Aleatoric / epistemic uncertainty</dt><dd>Uncertainty from noisy data / from the model's own lack of knowledge.</dd>
+<dt>Asymptotic relation</dt><dd>The formula placing the oscillation modes at nearly equal spacing Δν.</dd>
+<dt>Autocorrelation</dt><dd>A signal multiplied by a shifted copy of itself and summed; peaks at the shift where a pattern repeats.</dd>
+<dt>Baseline</dt><dd>A simpler method to compare against.</dd>
+<dt>Batch</dt><dd>The group of examples used for one gradient step.</dd>
+<dt>Broadcasting</dt><dd>Automatic stretching of axes of length 1 so that tensors of different shapes combine.</dd>
+<dt>Calibration</dt><dd>Agreement between claimed and actual uncertainty.</dd>
+<dt>Channel / feature map</dt><dd>One output sequence of a convolution layer, produced by one kernel.</dd>
+<dt>Checkpoint</dt><dd>A file holding a network's weights and the settings needed to rebuild it.</dd>
+<dt>Coverage</dt><dd>Fraction of true values that fall inside a predicted interval.</dd>
+<dt>Cramér–Rao bound</dt><dd>The smallest standard deviation any unbiased estimator can have.</dd>
+<dt>Δν</dt><dd>The large frequency separation: the spacing of the comb.</dd>
+<dt>Detrending</dt><dd>Removing slow drifts from a light curve.</dd>
+<dt>Duty cycle</dt><dd>Fraction of the expected measurements that exist.</dd>
+<dt>Ensemble</dt><dd>Several networks trained from different starting points and combined.</dd>
+<dt>Fine-tuning</dt><dd>Continuing to train an already-trained network on new data with a small learning rate.</dd>
+<dt>Fisher information</dt><dd>How sharply the likelihood peaks around the true parameters.</dd>
+<dt>Granulation</dt><dd>Brightness changes from convection at the star's surface; the sloping background.</dd>
+<dt>Heteroscedastic</dt><dd>Noise level that differs from one input to the next.</dd>
+<dt>Kernel</dt><dd>The small set of weights a convolution slides along its input.</dd>
+<dt>Leakage</dt><dd>Test information reaching the model during development.</dd>
+<dt>Light curve</dt><dd>Brightness of a star as a function of time.</dd>
+<dt>Lorentzian</dt><dd>The peak shape of a damped oscillator.</dd>
+<dt>Loss</dt><dd>The number training minimises.</dd>
+<dt>ν_max</dt><dd>The frequency where the oscillations are strongest.</dd>
+<dt>Nyquist frequency</dt><dd>The highest frequency a given sampling rate can identify.</dd>
+<dt>Pooling</dt><dd>Reducing the length of a feature map by taking the maximum or mean of neighbours.</dd>
+<dt>Prior</dt><dd>The distribution the simulated stars are drawn from. <strong>Prior leakage</strong>: the network's answer coming from that distribution and not from the data.</dd>
+<dt>Receptive field</dt><dd>The part of the input that can influence one output value.</dd>
+<dt>Rehearsal</dt><dd>Mixing old kinds of data into training so the network does not forget them.</dd>
+<dt>Seed</dt><dd>The starting point of a random-number stream; the same seed gives the same numbers.</dd>
+<dt>Tensor</dt><dd>PyTorch's array type, which supports automatic derivatives and the GPU.</dd>
+<dt>Whittle likelihood</dt><dd>The likelihood of a power spectrum under exponential noise.</dd>
+</dl>
+
+<!-- ====================================================================== -->
+<h2 id="check">20. Self-check questions</h2>
+<p>Try to answer aloud before opening each one.</p>
+
+<details><summary>Why is 27 days so much harder than 365?</summary>
+<p>The bin width is 1/T: 0.43 μHz against 0.032 μHz. At 27 days a comb with Δν = 1.5 μHz has only 3.5 bins per
+tooth, and there are 13.5 times fewer bins carrying information.</p></details>
+
+<details><summary>What does the Parseval check in the Phase 0 script protect against?</summary>
+<p>A wrong normalisation of the power spectrum. The area under the spectrum must equal the variance of the light
+curve; if it does, real and simulated spectra are in the same units.</p></details>
+
+<details><summary>Why split by star and not by chunk?</summary>
+<p>Chunks of one star share its ν_max, Δν and noise. With chunks of the same star on both sides, the network can
+recognise the star instead of measuring it, and the test error is too optimistic.</p></details>
+
+<details><summary>Why does each star draw its split from a generator seeded with its own ID?</summary>
+<p>So its split never depends on which other stars are in the sample. With a shuffled list, adding stars could
+move a training star into the test set.</p></details>
+
+<details><summary>Why must a failed baseline estimate be recorded and not dropped?</summary>
+<p>Dropping failures would leave only the cases where the method worked and make it look better than it is.</p></details>
+
+<details><summary>Why is the noise in a power spectrum exponential and multiplicative?</summary>
+<p>The Fourier transform of noise has Gaussian real and imaginary parts. Power is the sum of their squares, a χ²
+with 2 degrees of freedom, which is exponential, scaled by the mean power at that frequency.</p></details>
+
+<details><summary>What do the two lines of <code>add_noise</code> do?</summary>
+<p>Draw u uniformly in [0, 1) and compute −ln(1 − u), which is Exp(1) by inverse-transform sampling. Multiply the
+mean spectrum by it.</p></details>
+
+<details><summary>What does <code>freq[None, :]</code> combined with <code>theta["a1"][:, None]</code> achieve?</summary>
+<p>Shapes [1, F] and [B, 1] broadcast to [B, F]: every star evaluated at every frequency without a loop.</p></details>
+
+<details><summary>Why does the Cramér–Rao bound fall as T<sup>−1/2</sup> at long T?</summary>
+<p>The number of independent bins grows in proportion to T, each with the same scatter. Information adds, so the
+bound shrinks as one over the square root.</p></details>
+
+<details><summary>The network's stated uncertainty is below the Cramér–Rao bound. Good news?</summary>
+<p>No. The bound applies to estimators with no prior knowledge. Beating it means the network is leaning on its
+training prior (here the ν_max–Δν relation) and not only on the data.</p></details>
+
+<details><summary>Why is power averaged, and not log power, when resampling?</summary>
+<p>The mean of Exp(1) is 1 but the mean of its logarithm is −0.577. Averaging logs would shift the level by an
+amount that depends on how many bins were averaged, which depends on T.</p></details>
+
+<details><summary>What does a 1D convolution compute, and why use one here?</summary>
+<p>At each position, a weighted sum of 7 neighbouring values with the same weights everywhere. A peak or a regular
+spacing looks the same wherever it sits on a log-frequency axis, so shared weights are the right tool and need far
+fewer weights than a fully connected layer.</p></details>
+
+<details><summary>Why does the network get a position channel?</summary>
+<p>A convolution cannot know where on the axis it is, and ν_max is a position.</p></details>
+
+<details><summary>Count the weights of the first convolution and the hidden layer.</summary>
+<p>2·32·7 + 32 = 480 and 1025·128 + 128 = 131,328.</p></details>
+
+<details><summary>Write the Gaussian NLL and say what each term does.</summary>
+<p>½[ln σ² + (y−μ)²/σ² + ln 2π]. The second term penalises misses, less so when σ is large. The first penalises
+large σ. They balance where σ² equals the mean squared error.</p></details>
+
+<details><summary>Why can the loss be negative?</summary>
+<p>It is the negative log of a probability <em>density</em>. With a small σ the density at the truth exceeds 1, so
+its negative logarithm is below 0.</p></details>
+
+<details><summary>What do <code>zero_grad</code>, <code>backward</code>, <code>clip_grad_norm_</code> and <code>step</code> do?</summary>
+<p>Clear old gradients; compute new ones by the chain rule; shrink the gradient if it is too long; update the
+weights.</p></details>
+
+<details><summary>What does an ensemble capture that one network's σ does not?</summary>
+<p>How much the answer depends on which network happened to be trained. The spread of the members' means is the
+model's own (epistemic) uncertainty; it adds to the average of their predicted variances.</p></details>
+
+<details><summary>Why fine-tune with a learning rate ten times smaller, and with simulated stars mixed in?</summary>
+<p>Small steps adjust what the network knows without erasing it. The simulated half of each batch stops it from
+memorising 200 stars and from forgetting the general rule.</p></details>
+
+<details><summary>Why are the fine-tuned validation numbers slightly optimistic?</summary>
+<p>The stopping step was chosen by looking at those same validation stars.</p></details>
+
+<details><summary>68% coverage is 58%. What does that mean, and which network showed it?</summary>
+<p>Overconfident: the error bars are too narrow. The network trained only on simulated stars showed it on real
+stars, because real spectra contain features it had never been wrong about.</p></details>
+
+<details><summary>A 2% error in Δν gives what error in mass?</summary>
+<p>About 8%, because mass goes as Δν⁻⁴.</p></details>
+
+</main>
+</body>
+</html>

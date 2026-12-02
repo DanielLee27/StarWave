@@ -803,12 +803,12 @@ away position entirely; keeping 8 zones lets coarse location reach the final
 layers. In a short trial this gave a clearly better validation loss.
 
 **Receptive field.** How much of the input one value in the last feature map
-can see. Each block's kernel adds 6 steps at the current stride, and each
-pooling doubles the stride. After six blocks one value sees about 385 input
-points. One grid point is a factor 1.00276 in frequency, so 385 points span a
-factor of about 2.9. The comb spacing Δν/ν_max is about 7–15%, which is 26 to 52
-grid points. So one final value sees roughly 7 to 15 comb teeth: enough to
-measure a spacing.
+can see. Each block's kernel adds 6 steps at the current stride, each pooling
+adds 1 step and then doubles the stride. After six blocks one value sees 442
+input points. One grid point is a factor 1.00276 in frequency, so 442 points
+span a factor of about 3.4. The comb spacing Δν/ν_max is about 7–15%, which is
+26 to 52 grid points. So one final value sees roughly 9 to 17 comb teeth:
+enough to measure a spacing.
 
 **Counting parameters** (do this once by hand; interviewers like it):
 
