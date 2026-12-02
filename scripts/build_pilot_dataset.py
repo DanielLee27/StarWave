@@ -47,7 +47,7 @@ from starpulse.data_kepler import (
     power_spectrum,
     select_stars,
 )
-from starpulse.splits import split_by_star, split_lookup
+from starpulse.splits import split_lookup, stable_split
 
 OUTPUT_DIR = PROJECT_ROOT / "outputs"
 
@@ -122,7 +122,8 @@ def build_dataset(stars: pd.DataFrame, n_quarters: int) -> tuple[pd.DataFrame, l
 
 def add_labels_and_split(index: pd.DataFrame, stars: pd.DataFrame, seed: int) -> pd.DataFrame:
     """Attach the catalog labels and the train/val/test split to every chunk."""
-    splits = split_by_star(stars["kic"].tolist(), seed=seed)
+    # stable_split: a star keeps its split when the sample grows (12 -> 300 -> 1500).
+    splits = stable_split(stars["kic"].tolist(), seed=seed)
     star_to_split = split_lookup(splits)
 
     label_columns = ["kic", "numax", "numax_err", "dnu", "dnu_err", "teff", "teff_err"]

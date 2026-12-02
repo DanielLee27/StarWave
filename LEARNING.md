@@ -58,15 +58,15 @@ and KIC 4448777; checking every `VERIFY` relation in `simulate.py`.
 
 ---
 
-## Phase 2 — Real data and classical baseline (pilot only)
+## Phase 2 — Real data and classical baseline (300 stars done)
 
-**Built:** `data_kepler.py`, `splits.py`, `baseline.py`, 25 tests, a 12-star
-pilot (11 processed, 263 chunks). The 300-star download has not been run
-(about 90 minutes: `scripts/build_pilot_dataset.py --n-stars 300 --name baseline_300`).
+**Built:** `data_kepler.py`, `splits.py`, `baseline.py`, their tests, and the
+300-star dataset `real_300`: 293 stars processed, 7,334 chunks,
+200 train / 51 val / 42 test stars.
 
-**Result (11 stars):** baseline median Δν error 217% at 27 d, 75% at 54 d,
-6% at 80 d, 1.5% at 180 d, 1.1% at 365 d. Its failure rate is 0% because it
-always answers; 79% of 27-day answers are more than 10% off.
+**Result (all 293 stars):** baseline median Δν error 119% at 27 d, 33% at 54 d,
+12% at 80 d, 1.5% at 180 d, 1.1% at 365 d. Its failure rate is about 0%
+because it almost always answers; 76% of 27-day answers are more than 10% off.
 
 **Key ideas**
 - All chunks of one star share its ν_max, Δν and noise, so they must stay in one split.
@@ -80,7 +80,7 @@ always answers; 79% of 27-day answers are more than 10% off.
 
 ---
 
-## Phase 3 — Neural estimator (synthetic pre-training only)
+## Phase 3 — Neural estimator
 
 **Built:** `features.py`, `model.py`, `train.py`, `predict.py`, 18 tests,
 5 trained members in `checkpoints/`, `outputs/synthetic_eval.png`,
@@ -103,8 +103,32 @@ on 9 real stars it is far ahead of the default baseline at 27–80 days, with
 4. How can the network "know" Δν at 27 days without seeing the comb? *The training prior ties Δν to ν_max with 6% scatter, so a good ν_max gives a 4% Δν for free. That is prior leakage, not measurement.*
 5. Why average power rather than log power inside a bin? *E[P_obs] = P_model, but E[ln Exp(1)] = −0.577, so averaging logs biases the level by an amount that depends on how many bins were averaged.*
 
-**Not yet done for this phase:** fine-tuning on real chunks; the network vs
-baseline comparison on a proper validation set; deciding on a second input channel.
+### Phase 3b — Fine-tuning on real stars (done on 300 stars)
+
+**Built:** `real_dataset.py`, `finetune.py`, `scripts/finetune_real.py`,
+`scripts/eval_real.py`, 2 tests, 5 fine-tuned members in
+`checkpoints_finetuned/`, `outputs/real_val_comparison.png`, and
+`docs/STUDY_GUIDE.md` (the full walk-through of the code).
+
+**Result (51 validation stars):** Δν median error, synthetic only → fine-tuned:
+2.8 → 2.4% at 27 d, 1.9 → 1.4% at 54 d, 0.8 → 0.5% at 365 d. 68% coverage of
+Δν: 56–61% → 64–71%. The 95% intervals still cover only about 90%. Full
+tables are in `README.md` and chapter 13 of the study guide.
+
+**Key ideas**
+- Fine-tuning = continue training from learnt weights, with a small learning rate, on the real thing.
+- Rehearsal: mixing synthetic stars into every batch stops the network from forgetting and from memorising 200 stars.
+- Early stopping: keep the weights from the step where the validation loss was lowest.
+- The sim-to-real gap showed up mostly in the error bars, not in the median error.
+
+**Questions**
+1. Why not train on real stars from scratch? *200 stars cannot teach 507k parameters; the synthetic pre-training supplies the physics, the real stars correct the details.*
+2. Why did the validation loss rise after step ~800 while the training loss fell? *Overfitting: the network started fitting the particular 200 stars.*
+3. Why are the fine-tuned validation numbers slightly optimistic? *The stopping step was chosen on those same stars.*
+4. Why was the synthetic-only network over-confident on real stars? *Real spectra contain features the simulator lacks, and the network had never been wrong about them during training.*
+
+**Not yet done for this phase:** deciding on a second input channel; a direct
+test of whether the network reads the comb.
 
 ---
 

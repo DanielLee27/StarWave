@@ -63,3 +63,22 @@ def test_lookup_detects_leakage():
     leaky = {"train": [1, 2, 3], "val": [3], "test": [4]}
     with pytest.raises(ValueError):
         split_lookup(leaky)
+
+
+def test_stable_split_does_not_depend_on_the_other_stars():
+    """A star keeps its split when more stars are added to the sample."""
+    from starpulse.splits import stable_split
+
+    small = split_lookup(stable_split(range(1000, 1100), seed=0))
+    large = split_lookup(stable_split(range(1000, 5000), seed=0))
+    for kic, split_name in small.items():
+        assert large[kic] == split_name
+
+
+def test_stable_split_fractions_roughly_right():
+    from starpulse.splits import stable_split
+
+    splits = stable_split(range(20000), seed=0)
+    assert abs(len(splits["train"]) / 20000 - 0.70) < 0.02
+    assert abs(len(splits["val"]) / 20000 - 0.15) < 0.02
+    assert abs(len(splits["test"]) / 20000 - 0.15) < 0.02

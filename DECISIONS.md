@@ -50,7 +50,7 @@ was therefore **made by Claude and is open to change**. Entries marked
 | D5 | Outliers clipped at 5 robust σ after detrending | Standard |
 | D6 | Non-overlapping chunks; reject below 80% duty cycle | A gappy chunk is not a fair "T days of data" |
 | D7 | Lomb–Scargle on the grid k/T up to 283.2 μHz, one-sided, normalised so the integral equals the variance | Bin-for-bin the same grid and units as the simulator (tested) |
-| D8 | Split by star 70/15/15, sorted IDs then seeded permutation | No star in two splits (tested). **REVIEW**: the split of a star changes when the sample size changes; splitting the whole catalog once would freeze the test stars |
+| D8 | Split by star 70/15/15. Each star draws one uniform number from a generator seeded with `[seed, kic]`; below 0.70 is train, below 0.85 is val, else test | No star in two splits (tested), and a star's split never changes when more stars are added (tested). The fractions are only approximate: 300 stars gave 200/51/42 |
 | D9 | Baseline = lightkurve `acf2d` with default settings | Reproducible and not tuned by us. **REVIEW**: it never reports "no detection" and cannot find ν_max below about 13.5 μHz, so it is a weak baseline at low ν_max; options are a custom grid or pySYD |
 | D10 | Baseline failures are recorded, and a ">10% off" rate is reported next to the failure rate | The failure rate alone is 0 because the method always answers |
 | D11 | Star selection: one random star per log-ν_max bin, catalog must list ≥ 12 quarters | Even coverage in ν_max; avoids stars without 4 consecutive quarters |
@@ -70,6 +70,23 @@ was therefore **made by Claude and is open to change**. Entries marked
 | N9 | Ensemble of 5; total variance = mean of member variances + variance of member means | Law of total variance |
 | N10 | Abstain if σ(ln Δν) > 0.05, members disagree by > 3σ, or ν_max is outside 10–250 μHz | **PROVISIONAL**: thresholds must be chosen on validation in Phase 4 |
 | N11 | No échelle/autocorrelation channel yet | Left for Daniel (spec says decide in Phase 3) |
+
+## Fine-tuning (`real_dataset.py`, `finetune.py`)
+
+Chosen by Claude while Daniel was away; every row is open to review.
+
+| # | Decision | Reason |
+|---|---|---|
+| T1 | Start from the synthetic weights, learning rate 2e-4 (a tenth of the pre-training peak, 2e-3), 2,000 steps | Small steps keep what was learnt on synthetic data |
+| T2 | Each batch is 64 real + 64 fresh synthetic stars | Rehearsal: 200 real stars alone are easy to memorise. **REVIEW**: the 50/50 ratio was not tuned |
+| T3 | Real chunks are drawn with equal weight per observation length | There are 15× more 27-day chunks than 365-day ones |
+| T4 | Early stopping: keep the step with the best NLL on real validation stars, checked every 100 steps | Validation loss rises after 400–1,000 steps (overfitting). **REVIEW**: this makes validation numbers slightly optimistic; the test stars give the clean number |
+| T5 | Fine-tuned weights go to `checkpoints_finetuned/`; `checkpoints/` is untouched | Both networks can be compared, which measures the sim-to-real gap |
+| T6 | `eval_real.py` accepts only `--split train` or `val` | The test stars are for the single run in Phase 5 |
+| T7 | The app still loads `checkpoints/` (synthetic only) | Not switched without Daniel's decision |
+
+Note: `outputs/real_300.json` is the baseline table over all 293 stars,
+test stars included. Nothing was chosen from it.
 
 ## App (`app/`)
 

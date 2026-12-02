@@ -64,6 +64,45 @@ def split_by_star(
     }
 
 
+def stable_split_of_star(
+    kic: int,
+    fractions: tuple[float, float, float] = (0.70, 0.15, 0.15),
+    seed: int = 0,
+) -> str:
+    """Split of ONE star, decided by its ID alone.
+
+    `split_by_star` shuffles the whole list, so a star's split changes when the
+    list changes (12 stars today, 300 tomorrow). That is dangerous: a star we
+    trained on could later become a "test" star.
+
+    Here each star gets its own random number u in [0, 1), produced by a random
+    generator seeded with (seed, kic). u depends on nothing else, so the star
+    keeps its split forever, whichever other stars are in the sample.
+        u < 0.70          -> train
+        0.70 <= u < 0.85  -> val
+        otherwise         -> test
+    The fractions are then only approximately 70/15/15 (each star is a coin flip).
+    """
+    u = np.random.default_rng([seed, int(kic)]).random()
+    if u < fractions[0]:
+        return "train"
+    if u < fractions[0] + fractions[1]:
+        return "val"
+    return "test"
+
+
+def stable_split(
+    kic_ids: Iterable[int],
+    fractions: tuple[float, float, float] = (0.70, 0.15, 0.15),
+    seed: int = 0,
+) -> dict[str, list[int]]:
+    """Like `split_by_star`, but each star's split never depends on the others."""
+    splits: dict[str, list[int]] = {name: [] for name in SPLIT_NAMES}
+    for kic in sorted(set(int(kic) for kic in kic_ids)):
+        splits[stable_split_of_star(kic, fractions, seed)].append(kic)
+    return splits
+
+
 def split_lookup(splits: dict[str, list[int]]) -> dict[int, str]:
     """Turn {"train": [ids], ...} into {id: "train", ...} for quick look-up.
 

@@ -35,6 +35,13 @@ PyTorch is the CUDA 12.4 build (works on the RTX 4060; everything also runs on C
 | `& $py scripts\fetch_catalog.py` | Downloads the Yu et al. 2018 catalog and prints its columns |
 | `& $py scripts\build_pilot_dataset.py --n-stars 12` | Downloads Kepler stars, cuts chunks, runs the classical baseline |
 | `& $py scripts\eval_pilot_sim2real.py` | Synthetic-only network on the real pilot chunks |
+| `& $py scripts\build_pilot_dataset.py --n-stars 300 --name real_300` | The 300-star dataset (about 80 min; resumes from `data/raw`) |
+| `& $py scripts\finetune_real.py --name real_300` | Fine-tunes the ensemble on real train stars (about 5 min on the GPU) |
+| `& $py scripts\eval_real.py --name real_300` | Baseline vs synthetic-only vs fine-tuned on validation stars |
+| `& $py scripts\build_study_guide_pdf.py` | Rebuilds `docs/STUDY_GUIDE.pdf` from the markdown |
+
+`docs/STUDY_GUIDE.md` (and `.pdf`) explains every part of the code, concept
+first and then line by line.
 
 Figures and JSON tables land in `outputs/`. Data and model weights are
 git-ignored (`data/`, `checkpoints/`) and are rebuilt by the scripts above.
@@ -54,6 +61,8 @@ src/starpulse/
   model.py         1D CNN with Gaussian negative log-likelihood
   train.py         synthetic training loop, ensemble, checkpoints
   predict.py       ensemble prediction, intervals, provisional abstention
+  real_dataset.py  loads real chunks as network inputs, selects one split
+  finetune.py      fine-tuning on real train stars with early stopping
 app/               FastAPI server + hand-written interactive page
 scripts/           runnable entry points
 tests/             pytest (simulator, Fisher, scaling, splits, PSD, features, model, app)
@@ -83,20 +92,31 @@ Errors are median absolute relative errors. At 27 days the network's Δν is no
 better than applying Δν = 0.26 ν_max^0.77 to the true ν_max, so it is not
 reading the comb there. The 68% intervals are too wide (over-cover).
 
-**Real Kepler pilot (9 train+val stars, synthetic-only network, no fine-tuning):**
+**Real Kepler, 293 stars (200 train / 51 validation / 42 test, split by star).**
+Validation stars only, 1,301 chunks; the test stars have not been evaluated.
+Median absolute relative error in Δν:
 
-| T (days) | chunks | baseline Δν error | network Δν error | network 68% coverage Δν | network abstains |
-|---|---|---|---|---|---|
-| 27 | 110 | 269% | 2.5% | 71% | 50% |
-| 54 | 49 | 75% | 2.2% | 51% | 12% |
-| 80 | 31 | 6.2% | 1.5% | 58% | 10% |
-| 180 | 15 | 1.3% | 1.0% | 40% | 0% |
-| 365 | 6 | 1.1% | 0.4% | 83% | 0% |
+| T (days) | chunks | baseline | network, synthetic only | network, fine-tuned | fine-tuned 68% / 95% coverage | fine-tuned >10% off | fine-tuned abstains |
+|---|---|---|---|---|---|---|---|
+| 27 | 656 | 65% | 2.8% | 2.4% | 68 / 92 | 16% | 51% |
+| 54 | 301 | 16% | 1.9% | 1.4% | 65 / 89 | 9% | 29% |
+| 80 | 199 | 8.3% | 1.3% | 1.1% | 68 / 89 | 9% | 20% |
+| 180 | 98 | 1.9% | 0.8% | 0.7% | 71 / 88 | 6% | 8% |
+| 365 | 47 | 0.9% | 0.8% | 0.5% | 64 / 92 | 4% | 6% |
 
-Nine stars is far too few to conclude anything, chunks of one star are not
-independent, and the baseline is lightkurve with default settings (it has no
-detection test and its ν_max grid stops at about 13.5 μHz). On real data the
-Δν intervals under-cover at 54 to 180 days, the opposite of the synthetic case.
+![validation comparison](outputs/real_val_comparison.png)
+
+- The synthetic-only network's 68% intervals cover only 56–61% on real stars;
+  fine-tuning brings that to 64–71%. The 95% intervals still under-cover.
+- The fine-tuned numbers are slightly optimistic: early stopping picked the
+  best step on these same validation stars.
+- The baseline is lightkurve with default settings (no detection test, ν_max
+  grid stops at about 13.5 μHz), so the size of the gap is not yet a fair number.
+- The ν_max–Δν relation applied to the catalog ν_max gives 4.5% on these stars,
+  so the network is doing better than the relation alone.
+- Catalog label uncertainty is about 0.4% (Δν) and 1.3% (ν_max): the 365-day
+  errors are at that floor.
+- 51 stars; chunks of one star are not independent.
 
 ## Known problems to resolve
 

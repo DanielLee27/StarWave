@@ -1,0 +1,179 @@
+{
+  "dataset": "real_300",
+  "split": "val",
+  "n_stars": 51,
+  "n_chunks": 1301,
+  "abstain_rule": "PROVISIONAL: sigma(ln dnu) > 0.05",
+  "by_obs_length": [
+    {
+      "obs_days": 27,
+      "stars": 51,
+      "chunks": 656,
+      "baseline": {
+        "numax_median_err": 0.6722512445819241,
+        "dnu_median_err": 0.6526530305148784,
+        "dnu_bad_rate": 0.711890243902439
+      },
+      "synthetic_only": {
+        "numax_median_err": 0.02415865659713745,
+        "dnu_median_err": 0.027784883975982666,
+        "dnu_bad_rate": 0.17682926829268292,
+        "coverage68_numax": 0.7682926829268293,
+        "coverage68_dnu": 0.5838414634146342,
+        "coverage95_numax": 0.948170731707317,
+        "coverage95_dnu": 0.8658536585365854,
+        "median_dnu_sigma": 0.0469563826918602,
+        "abstain_rate": 0.4847560975609756,
+        "dnu_median_err_when_answering": 0.01713213324546814
+      },
+      "finetuned": {
+        "numax_median_err": 0.022520065307617188,
+        "dnu_median_err": 0.024049103260040283,
+        "dnu_bad_rate": 0.15701219512195122,
+        "coverage68_numax": 0.7515243902439024,
+        "coverage68_dnu": 0.676829268292683,
+        "coverage95_numax": 0.9542682926829268,
+        "coverage95_dnu": 0.9192073170731707,
+        "median_dnu_sigma": 0.052353277802467346,
+        "abstain_rate": 0.5121951219512195,
+        "dnu_median_err_when_answering": 0.014414817094802856
+      }
+    },
+    {
+      "obs_days": 54,
+      "stars": 51,
+      "chunks": 301,
+      "baseline": {
+        "numax_median_err": 0.081437855402112,
+        "dnu_median_err": 0.1636054578917367,
+        "dnu_bad_rate": 0.5448504983388704
+      },
+      "synthetic_only": {
+        "numax_median_err": 0.019405364990234375,
+        "dnu_median_err": 0.01891958713531494,
+        "dnu_bad_rate": 0.1362126245847176,
+        "coverage68_numax": 0.7375415282392026,
+        "coverage68_dnu": 0.574750830564784,
+        "coverage95_numax": 0.9335548172757475,
+        "coverage95_dnu": 0.8272425249169435,
+        "median_dnu_sigma": 0.02165956422686577,
+        "abstain_rate": 0.26578073089701,
+        "dnu_median_err_when_answering": 0.010016202926635742
+      },
+      "finetuned": {
+        "numax_median_err": 0.017684996128082275,
+        "dnu_median_err": 0.014201819896697998,
+        "dnu_bad_rate": 0.09302325581395349,
+        "coverage68_numax": 0.7375415282392026,
+        "coverage68_dnu": 0.6511627906976745,
+        "coverage95_numax": 0.9302325581395349,
+        "coverage95_dnu": 0.8903654485049833,
+        "median_dnu_sigma": 0.022761745378375053,
+        "abstain_rate": 0.28903654485049834,
+        "dnu_median_err_when_answering": 0.009398967027664185
+      }
+    },
+    {
+      "obs_days": 80,
+      "stars": 51,
+      "chunks": 199,
+      "baseline": {
+        "numax_median_err": 0.058767546990245,
+        "dnu_median_err": 0.0833208804020322,
+        "dnu_bad_rate": 0.49246231155778897
+      },
+      "synthetic_only": {
+        "numax_median_err": 0.017642080783843994,
+        "dnu_median_err": 0.01331794261932373,
+        "dnu_bad_rate": 0.11557788944723618,
+        "coverage68_numax": 0.7437185929648241,
+        "coverage68_dnu": 0.5628140703517588,
+        "coverage95_numax": 0.9396984924623115,
+        "coverage95_dnu": 0.8442211055276382,
+        "median_dnu_sigma": 0.015387572348117828,
+        "abstain_rate": 0.17587939698492464,
+        "dnu_median_err_when_answering": 0.00984114408493042
+      },
+      "finetuned": {
+        "numax_median_err": 0.015996813774108887,
+        "dnu_median_err": 0.011129379272460938,
+        "dnu_bad_rate": 0.08542713567839195,
+        "coverage68_numax": 0.7236180904522613,
+        "coverage68_dnu": 0.678391959798995,
+        "coverage95_numax": 0.9447236180904522,
+        "coverage95_dnu": 0.8894472361809045,
+        "median_dnu_sigma": 0.014751411974430084,
+        "abstain_rate": 0.19597989949748743,
+        "dnu_median_err_when_answering": 0.007529199123382568
+      }
+    },
+    {
+      "obs_days": 180,
+      "stars": 51,
+      "chunks": 98,
+      "baseline": {
+        "numax_median_err": 0.028462854408445648,
+        "dnu_median_err": 0.0189405889851917,
+        "dnu_bad_rate": 0.3163265306122449
+      },
+      "synthetic_only": {
+        "numax_median_err": 0.01852726936340332,
+        "dnu_median_err": 0.00844678282737732,
+        "dnu_bad_rate": 0.061224489795918366,
+        "coverage68_numax": 0.6938775510204082,
+        "coverage68_dnu": 0.6122448979591837,
+        "coverage95_numax": 0.9183673469387755,
+        "coverage95_dnu": 0.8673469387755102,
+        "median_dnu_sigma": 0.010062264278531075,
+        "abstain_rate": 0.10204081632653061,
+        "dnu_median_err_when_answering": 0.007410883903503418
+      },
+      "finetuned": {
+        "numax_median_err": 0.014531910419464111,
+        "dnu_median_err": 0.006725132465362549,
+        "dnu_bad_rate": 0.061224489795918366,
+        "coverage68_numax": 0.7040816326530612,
+        "coverage68_dnu": 0.7142857142857143,
+        "coverage95_numax": 0.8979591836734694,
+        "coverage95_dnu": 0.8775510204081632,
+        "median_dnu_sigma": 0.009370668791234493,
+        "abstain_rate": 0.08163265306122448,
+        "dnu_median_err_when_answering": 0.006106555461883545
+      }
+    },
+    {
+      "obs_days": 365,
+      "stars": 47,
+      "chunks": 47,
+      "baseline": {
+        "numax_median_err": 0.0165633095219404,
+        "dnu_median_err": 0.0094139272391938,
+        "dnu_bad_rate": 0.1276595744680851
+      },
+      "synthetic_only": {
+        "numax_median_err": 0.017484009265899658,
+        "dnu_median_err": 0.00813591480255127,
+        "dnu_bad_rate": 0.0851063829787234,
+        "coverage68_numax": 0.6170212765957447,
+        "coverage68_dnu": 0.5957446808510638,
+        "coverage95_numax": 0.9148936170212766,
+        "coverage95_dnu": 0.8723404255319149,
+        "median_dnu_sigma": 0.007912509143352509,
+        "abstain_rate": 0.0851063829787234,
+        "dnu_median_err_when_answering": 0.0069168806076049805
+      },
+      "finetuned": {
+        "numax_median_err": 0.010782241821289062,
+        "dnu_median_err": 0.004629731178283691,
+        "dnu_bad_rate": 0.0425531914893617,
+        "coverage68_numax": 0.7446808510638298,
+        "coverage68_dnu": 0.6382978723404256,
+        "coverage95_numax": 0.8936170212765957,
+        "coverage95_dnu": 0.9148936170212766,
+        "median_dnu_sigma": 0.007421951275318861,
+        "abstain_rate": 0.06382978723404255,
+        "dnu_median_err_when_answering": 0.004163235425949097
+      }
+    }
+  ]
+}
