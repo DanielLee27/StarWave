@@ -89,6 +89,30 @@
     </div>
   </section>
 
+  <section class="scene-real" id="scene-real" data-strip="real" aria-labelledby="real-title">
+    <div class="real-inner">
+      <div class="real-text">
+        <h2 id="real-title">Against real stars</h2>
+        <p class="real-lede">
+          The same question on real Kepler light curves, cut to each length. The answers to check
+          against come from four years of data on each star (Yu et al. 2018).
+        </p>
+        <div class="real-figures" id="real-figures"></div>
+        <ul class="real-caveats" id="real-caveats"></ul>
+      </div>
+      <figure class="real-figure">
+        <ul class="legend real-legend" id="real-legend" aria-label="Legend"></ul>
+        <div class="real-chart" id="real-chart"></div>
+        <div class="real-tooltip" id="real-tooltip" role="status" hidden></div>
+        <figcaption>Median error in <span class="q">Δν</span> on the validation stars, by observation length. Lower is better.</figcaption>
+        <details class="real-table-wrap">
+          <summary>Show the numbers as a table</summary>
+          <div id="real-table"></div>
+        </details>
+      </figure>
+    </div>
+  </section>
+
   <aside class="readout-bar" id="readout" aria-label="Readout for the star on screen" hidden>
     <div class="readout-cells" id="readout-cells"></div>
   </aside>

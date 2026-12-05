@@ -69,18 +69,18 @@
         unit: unit + (placeholder ? " (placeholder)" : ""),
       };
     };
-    const cells = [
-      { key: "days", labelHtml: "Watched for", value: Math.round(data.obs_days) + " d", unit: SP.missionName(data.obs_days), kind: "fact" },
+    const dnuCell = claim("dnu", DNU, p && p.dnu, p && p.dnu * p.dnu_rel_sigma, "μHz");
+    dnuCell.phone = true;
+    return [
+      { key: "days", labelHtml: "Watched for", value: Math.round(data.obs_days) + " d", unit: SP.missionName(data.obs_days), kind: "fact", phone: true },
       { key: "bins", labelHtml: "Frequency bins", value: SP.fmt(data.bin_width, 2), unit: "μHz wide", kind: "fact" },
       claim("numax", NU_MAX, p && p.numax, p && p.numax * p.numax_rel_sigma, "μHz"),
-      claim("dnu", DNU, p && p.dnu, p && p.dnu * p.dnu_rel_sigma, "μHz"),
+      dnuCell,
       claim("mass", "Mass", d && d.mass.median, d && (d.mass.p84 - d.mass.p16) / 2, "M☉"),
+      // Shown on phones only, where the strip has room for three cells.
+      { key: "verdict", labelHtml: "Verdict", kind: declined ? "withheld" : "net", verdict: true, phone: true,
+        value: declined ? "declines" : "answers", unit: "" },
     ];
-    cells.push({
-      key: "verdict", labelHtml: "Verdict", kind: declined ? "withheld" : "net", verdict: true,
-      value: declined ? "declines" : "answers", unit: "",
-    });
-    return cells;
   };
 
   /* SP.strip.set(sectionId, cells): remember the cells for a section. The strip
@@ -99,7 +99,8 @@
       if (!cells) return;
       for (const c of cells) {
         const cell = document.createElement("div");
-        cell.className = "readout-cell " + c.kind + " key-" + c.key + (c.verdict ? " verdict-cell" : "");
+        cell.className = "readout-cell " + c.kind + " key-" + c.key +
+          (c.verdict ? " verdict-cell" : "") + (c.phone ? " on-phone" : "");
         const label = document.createElement("span");
         label.className = "label";
         label.innerHTML = c.labelHtml; // labels are constants written in this file
@@ -376,11 +377,220 @@
     update();
   }
 
+  // ---------- scene 3: against real stars ----------
+
+  // Colours checked with the dataviz validator against the navy surface:
+  // every pair is >= 15 apart for normal and colour-blind vision.
+  const SERIES = [
+    { key: "baseline", label: "classical method (lightkurve)", color: "#5d6f82", dash: "" },
+    { key: "synthetic_only", label: "network, trained on simulations only", color: "#5679e8", dash: "6 4" },
+    { key: "finetuned", label: "network, fine-tuned on real stars", color: "#a9c0ff", dash: "" },
+  ];
+  const el = SP.svgEl;
+
+  function swatch(s) {
+    return '<span class="swatch' + (s.dash ? " dashed" : "") + '" style="border-top-color:' + s.color + '"></span>';
+  }
+
+  function renderRealChart(host, rows, tooltip, animate) {
+    host.textContent = "";
+    const W = Math.max(300, Math.round(host.clientWidth || 600));
+    const wide = W >= 560;
+    const H = Math.round(Math.min(440, Math.max(260, W * 0.56)));
+    const L = 50, R = wide ? 180 : 14, T = 14, B = 42;
+    const svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img",
+      "aria-label": "Median error in Δν by observation length for the classical method and the two networks. The table below has the numbers." });
+
+    const values = [];
+    for (const r of rows) for (const s of SERIES) if (r[s.key] && r[s.key].dnu_median_err > 0) values.push(r[s.key].dnu_median_err);
+    // Snap the axis to the 1-3-10 gridlines just outside the data.
+    const steps = [];
+    for (let e = -4; e <= 1; e++) steps.push(Math.pow(10, e), 3 * Math.pow(10, e));
+    const vmin = Math.min.apply(null, values), vmax = Math.max.apply(null, values);
+    const lo = Math.max.apply(null, steps.filter((v) => v <= vmin * 0.9));
+    const hi = Math.min.apply(null, steps.filter((v) => v >= vmax * 1.1));
+    const d0 = Math.log(rows[0].obs_days), d1 = Math.log(rows[rows.length - 1].obs_days);
+    const X = (days) => L + 12 + ((Math.log(days) - d0) / (d1 - d0)) * (W - L - R - 24);
+    const Y = (v) => T + (1 - (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo))) * (H - T - B);
+
+    // recessive grid: 1-3-10 steps
+    for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++) {
+      for (const m of [1, 3]) {
+        const v = m * Math.pow(10, e);
+        if (v < lo || v > hi) continue;
+        const y = Y(v);
+        svg.appendChild(el("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: "var(--rule-soft)", "stroke-width": 1 }));
+        svg.appendChild(el("text", { x: L - 8, y: y + 4, "text-anchor": "end" }, +(100 * v).toPrecision(1) + "%"));
+      }
+    }
+    for (const r of rows) {
+      svg.appendChild(el("text", { x: X(r.obs_days), y: H - B + 18, "text-anchor": "middle" }, r.obs_days + " d"));
+    }
+    svg.appendChild(el("text", { x: (L + W - R) / 2, y: H - 4, "text-anchor": "middle" }, "days watched (log scale)"));
+
+    // the lines, revealed left to right through a clip
+    const clipId = "real-clip";
+    const defs = el("defs", {});
+    const clip = el("clipPath", { id: clipId });
+    const clipRect = el("rect", { x: 0, y: 0, width: animate ? 0 : W, height: H });
+    clip.appendChild(clipRect);
+    defs.appendChild(clip);
+    svg.appendChild(defs);
+    const lines = el("g", { "clip-path": "url(#" + clipId + ")" });
+    const ends = [];
+    for (const s of SERIES) {
+      let d = "";
+      for (const r of rows) {
+        const v = r[s.key] && r[s.key].dnu_median_err;
+        if (v > 0) d += (d ? " L" : "M") + X(r.obs_days).toFixed(1) + " " + Y(v).toFixed(1);
+      }
+      lines.appendChild(el("path", { d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-dasharray": s.dash || "none", "stroke-linejoin": "round" }));
+      for (const r of rows) {
+        const v = r[s.key] && r[s.key].dnu_median_err;
+        if (v > 0) lines.appendChild(el("circle", { cx: X(r.obs_days), cy: Y(v), r: 4, fill: s.color, stroke: "var(--glass)", "stroke-width": 2 }));
+      }
+      const last = rows[rows.length - 1][s.key];
+      if (last) ends.push({ s, y: Y(last.dnu_median_err) });
+    }
+    svg.appendChild(lines);
+
+    // direct labels at the right end, nudged apart so they never overlap
+    if (wide) {
+      ends.sort((a, b) => a.y - b.y);
+      for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 15);
+      for (const e of ends) {
+        svg.appendChild(el("text", { x: W - R + 10, y: e.y + 4, style: "fill: var(--ink-2)" }, e.s.label.replace(" (lightkurve)", "")));
+      }
+    }
+
+    // hover / focus columns with a tooltip
+    const cross = el("line", { x1: 0, x2: 0, y1: T, y2: H - B, stroke: "var(--ink-2)", "stroke-width": 1, opacity: 0 });
+    svg.appendChild(cross);
+    const colW = (W - L - R) / rows.length;
+    rows.forEach(function (r) {
+      const x = X(r.obs_days);
+      const g = el("g", { class: "col", tabindex: 0 });
+      g.setAttribute("aria-label", r.obs_days + " days, " + r.chunks + " chunks: " +
+        SERIES.map((s) => s.label + " " + SP.pct(r[s.key].dnu_median_err)).join(", "));
+      g.appendChild(el("rect", { class: "hit", x: x - colW / 2, y: T, width: colW, height: H - T - B, fill: "transparent" }));
+      function show() {
+        cross.setAttribute("x1", x); cross.setAttribute("x2", x); cross.setAttribute("opacity", 0.5);
+        tooltip.innerHTML = '<div class="head">' + r.obs_days + " days, " + r.chunks + " chunks</div>" +
+          SERIES.map((s) => '<div class="row">' + swatch(s) + "<span>" + s.label + "</span><b>" + SP.pct(r[s.key].dnu_median_err) + "</b></div>").join("");
+        tooltip.hidden = false;
+        const box = host.getBoundingClientRect(), tip = tooltip.getBoundingClientRect();
+        const px = (x / W) * box.width;
+        let left = px + 14;
+        if (left + tip.width > box.width) left = px - tip.width - 14;
+        tooltip.style.left = Math.max(0, left) + "px";
+        tooltip.style.top = host.offsetTop + 10 + "px";
+      }
+      function hide() { cross.setAttribute("opacity", 0); tooltip.hidden = true; }
+      g.addEventListener("pointerenter", show);
+      g.addEventListener("pointerleave", hide);
+      g.addEventListener("focus", show);
+      g.addEventListener("blur", hide);
+      svg.appendChild(g);
+    });
+
+    host.appendChild(svg);
+    return clipRect;
+  }
+
+  function revealLines(clipRect, width) {
+    if (reduceMotion.matches) { clipRect.setAttribute("width", width); return; }
+    const t0 = performance.now(), ms = 1400;
+    (function frame() {
+      // One clock (performance.now) for start and progress; ease out.
+      const u = Math.min(1, Math.max(0, (performance.now() - t0) / ms));
+      clipRect.setAttribute("width", width * (1 - Math.pow(1 - u, 3)));
+      if (u < 1) requestAnimationFrame(frame);
+    })();
+  }
+
+  function realTable(rows) {
+    const head = "<tr><th>Days</th><th>Chunks</th>" + SERIES.map((s) => "<th>" + s.label + "</th>").join("") +
+      "<th>fine-tuned declines</th></tr>";
+    const body = rows.map((r) => "<tr><td>" + r.obs_days + "</td><td>" + r.chunks + "</td>" +
+      SERIES.map((s) => "<td>" + SP.pct(r[s.key].dnu_median_err) + "</td>").join("") +
+      "<td>" + SP.pct(r.finetuned.abstain_rate) + "</td></tr>").join("");
+    return "<table><thead>" + head + "</thead><tbody>" + body + "</tbody></table>";
+  }
+
+  async function setupReal() {
+    const figures = $("real-figures");
+    let res;
+    try {
+      res = await fetch("/api/results");
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        figures.innerHTML = '<p class="error"></p>';
+        figures.firstChild.textContent = body.detail || "No validation results (server answered " + res.status + ").";
+        $("real-chart").hidden = true;
+        return;
+      }
+    } catch (err) {
+      console.warn("StarPulse scene 3:", err.message);
+      return;
+    }
+    const results = await res.json();
+    const rows = results.by_obs_length;
+    const first = rows[0];
+
+    figures.innerHTML =
+      '<div class="figure base"><strong>' + SP.pct(first.baseline.dnu_median_err) + "</strong><span>classical method</span></div>" +
+      '<div class="figure net"><strong>' + SP.pct(first.finetuned.dnu_median_err) + "</strong><span>network, fine-tuned on real stars</span></div>" +
+      '<p class="context">Median error in ' + DNU + " after " + first.obs_days + " days, on " + results.n_stars +
+      " real stars the networks were not trained on.</p>";
+
+    const caveats = [
+      results.n_stars + " validation stars, " + results.n_chunks.toLocaleString("en") + " chunks. Chunks of one star are not independent.",
+      "The test stars have not been evaluated yet. That happens once, at the end.",
+      "The fine-tuned numbers are slightly optimistic: training stopped at the step that did best on these same stars.",
+      "The classical method runs with lightkurve's default settings, so the gap is not yet a fair measure.",
+      "The interactive tool below runs the network trained on simulations only.",
+    ];
+    const list = $("real-caveats");
+    for (const text of caveats) {
+      const li = document.createElement("li");
+      li.textContent = text;
+      list.appendChild(li);
+    }
+    $("real-legend").innerHTML = SERIES.map((s) => "<li>" + swatch(s) + s.label + "</li>").join("");
+    $("real-table").innerHTML = realTable(rows);
+
+    SP.strip.set("real", [
+      { key: "stars", labelHtml: "Validation stars", value: String(results.n_stars), unit: "real Kepler red giants", kind: "fact", phone: true },
+      { key: "chunks", labelHtml: "Light-curve chunks", value: results.n_chunks.toLocaleString("en"), unit: "27 to 365 days", kind: "fact", phone: true },
+      { key: "test", labelHtml: "Test stars", value: "not run yet", unit: "evaluated once, at the end", kind: "fact", phone: true },
+    ]);
+
+    const host = $("real-chart"), tooltip = $("real-tooltip");
+    let revealed = false;
+    let clipRect = renderRealChart(host, rows, tooltip, true);
+    // Draw the lines in once, the first time the chart is well on screen.
+    function maybeReveal() {
+      if (revealed) return;
+      const r = host.getBoundingClientRect();
+      if (r.top > window.innerHeight * 0.75 || r.bottom < 0) return;
+      revealed = true;
+      revealLines(clipRect, host.querySelector("svg").viewBox.baseVal.width);
+    }
+    scrollHandlers.push(maybeReveal);
+    maybeReveal();
+    let resizeTimer = 0;
+    window.addEventListener("resize", function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { clipRect = renderRealChart(host, rows, tooltip, !revealed); }, 80);
+    });
+  }
+
   const ready = startHero();
   ready.then(function (first) {
     setupLonger(first);
     setupStop();
   });
+  setupReal();
 
   SP.scenes = { DEFAULT_STAR, reduceMotion, ready };
 })();
