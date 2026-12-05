@@ -494,6 +494,28 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .notice-placeholder[hidden] { display: none; }
 
+/* ---------- the tool ---------- */
+
+.tool { border-top: 1px solid var(--rule-soft); padding-top: calc(var(--topbar-h) + 2.5rem); }
+.tool-head {
+  max-width: 92rem;
+  margin: 0 auto;
+  padding: 0 var(--gutter) 1.75rem;
+}
+.tool-head h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 1rem + 1.8vw, 2.5rem);
+  line-height: 1.1;
+}
+.tool-head p { color: var(--ink-2); margin-top: 0.5rem; max-width: 60ch; }
+.tool .star, .tool .reading {
+  background: var(--sheet);
+  border: 1px solid var(--rule-soft);
+  padding: 1.1rem 1.2rem 1.3rem;
+}
+.tool .canvas-wrap { border-color: var(--rule); }
+
 /* ---------- layout ---------- */
 
 .layout {
@@ -543,9 +565,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   margin-bottom: 0.5rem;
 }
 .plate-head h2, .star h2, .reading h2 {
-  font-family: var(--serif);
+  font-family: var(--sans);
+  font-stretch: 80%;
   font-weight: 600;
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   line-height: 1.2;
 }
 .readout {

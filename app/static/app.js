@@ -307,6 +307,7 @@
 
   function show(data) {
     state.data = data;
+    SP.strip.set("tool", SP.stripCells(data));
     spectrum.set(data);
     echelle.set(data, foldValue(data));
     renderPlaceholderNotice(data);

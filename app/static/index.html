@@ -123,7 +123,12 @@
     <button type="button" class="quiet-button" id="retry">Try again</button>
   </div>
 
-  <main class="layout" id="tool" data-strip="tool">
+  <section class="tool" id="tool" data-strip="tool" aria-labelledby="tool-title">
+  <header class="tool-head">
+    <h2 id="tool-title">Try it</h2>
+    <p>Change the star, the noise and the observation length, and watch the network's answer.</p>
+  </header>
+  <main class="layout">
     <section class="observe" aria-labelledby="spectrum-title">
       <figure class="plate" id="spectrum-figure">
         <div class="plate-head">
@@ -301,6 +306,7 @@
       </div>
     </aside>
   </main>
+  </section>
 
   <footer class="colophon" id="method">
     <p>
