@@ -4,11 +4,12 @@ Run from the project root:
 
     python -m uvicorn app.server:app --port 8000
 
-Two endpoints feed the static page in app/static:
+Three endpoints feed the static page in app/static:
 
     GET  /api/meta      what the server can do (model loaded? Cramer-Rao available?)
     POST /api/simulate  one synthetic star observed for `obs_days`, plus the
                         network's estimate and the Cramer-Rao bound when available
+    GET  /api/results   outputs/real_val_comparison.json (real validation stars)
 
 The trained network (starpulse.predict), the Cramer-Rao bound (starpulse.fisher)
 and the scaling relations (starpulse.scaling) are optional: each is imported
@@ -21,6 +22,7 @@ from __future__ import annotations
 
 import contextlib
 import functools
+import json
 import math
 import threading
 import time
@@ -52,6 +54,8 @@ STATIC_DIR = APP_DIR / "static"
 PROJECT_ROOT = APP_DIR.parent
 CHECKPOINT_DIR = PROJECT_ROOT / "checkpoints"
 TRAIN_COMMAND = "python scripts/train_synthetic.py"
+RESULTS_FILE = PROJECT_ROOT / "outputs" / "real_val_comparison.json"
+RESULTS_COMMAND = "python scripts/eval_real.py --name real_300"
 
 MAX_OVERVIEW_POINTS = 1600  # log-frequency bins sent for the whole-spectrum view
 REGION_HALF_WIDTH_DNU = 5.0  # full-resolution window: nu_max +- this many dnu
@@ -497,6 +501,22 @@ def meta() -> dict:
 @app.post("/api/simulate")
 def simulate_endpoint(req: SimulateRequest) -> dict:
     return run_simulation(req)
+
+
+@app.get("/api/results")
+def results() -> dict:
+    """The real-star validation comparison, exactly as scripts/eval_real.py wrote it.
+
+    The page draws its "against real stars" scene from this, so no result is
+    ever typed into the HTML.
+    """
+    try:
+        return json.loads(RESULTS_FILE.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No validation results yet ({RESULTS_FILE.name}). Run: {RESULTS_COMMAND}",
+        ) from None
 
 
 @app.get("/")

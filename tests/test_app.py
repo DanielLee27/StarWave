@@ -199,6 +199,28 @@ def test_placeholder_stub_widens_for_short_or_weak_observations():
     assert all(math.isfinite(m["dnu"]) for m in short["members"])
 
 
+def test_results_endpoint_returns_the_file():
+    if not server.RESULTS_FILE.exists():
+        pytest.skip("outputs/real_val_comparison.json not built on this machine")
+    import json
+
+    on_disk = json.loads(server.RESULTS_FILE.read_text(encoding="utf-8"))
+    response = client.get("/api/results")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["n_stars"] == on_disk["n_stars"]
+    assert [row["obs_days"] for row in data["by_obs_length"]] == [
+        row["obs_days"] for row in on_disk["by_obs_length"]
+    ]
+
+
+def test_results_endpoint_404_when_missing(monkeypatch, tmp_path):
+    monkeypatch.setattr(server, "RESULTS_FILE", tmp_path / "missing.json")
+    response = client.get("/api/results")
+    assert response.status_code == 404
+    assert "eval_real.py" in response.json()["detail"]
+
+
 def test_json_safe_removes_nan():
     cleaned = server.json_safe({"a": float("nan"), "b": np.float64(2.0), "c": [np.int64(3), float("inf")]})
     assert cleaned == {"a": None, "b": 2.0, "c": [3, None]}
