@@ -12,23 +12,40 @@
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
-  <a class="skip" href="#spectrum-figure">Skip to the spectrum</a>
+  <a class="skip" href="#tool">Skip to the interactive tool</a>
 
-  <header class="masthead">
-    <div class="masthead-text">
-      <div>
-        <p class="wordmark">StarPulse</p>
-        <h1>How long must you watch a star before you can weigh it?</h1>
-      </div>
-      <p class="lede">
-        A red giant rings like a bell. In the spectrum of its flicker the ringing is a comb of
-        evenly spaced peaks under a hump: the hump sits at <span class="q">ν<sub>max</sub></span>,
-        the teeth are <span class="q">Δν</span> apart, and together they give the star's mass and radius.
-        Shorten the observation and the comb blurs. The network below reads it anyway, says how sure
-        it is, and declines when the data cannot support an answer.
+  <nav class="topbar" id="topbar" aria-label="Sections">
+    <a class="wordmark" href="#top">StarPulse</a>
+    <ul>
+      <li><a href="#scene-longer">Watching longer</a></li>
+      <li><a href="#scene-stop">When to stop</a></li>
+      <li><a href="#scene-real">Real stars</a></li>
+      <li><a href="#tool">Try it</a></li>
+      <li><a href="#method">Method</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero" id="top" data-strip="hero">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <div class="hero-star" aria-hidden="true">
+      <div class="star-body"></div>
+      <span class="ring"></span><span class="ring"></span><span class="ring"></span>
+    </div>
+    <svg class="hero-spectrum" id="hero-spectrum" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="hero-text">
+      <h1>How long must you watch a star before you can weigh it?</h1>
+      <p class="hero-lede">
+        A red giant rings like a bell. The line is what that ringing looks like to a telescope:
+        a comb of peaks under a hump. Watch for less time and the comb blurs.
       </p>
+      <a class="ghost-button" href="#scene-longer">Watch a star ring</a>
+      <p class="hero-caption" id="hero-caption"></p>
     </div>
   </header>
+
+  <aside class="readout-bar" id="readout" aria-label="Readout for the star on screen" hidden>
+    <div class="readout-cells" id="readout-cells"></div>
+  </aside>
 
   <div class="notice" id="server-notice" role="alert" hidden>
     <p><strong>The page can't reach the StarPulse server.</strong>
@@ -36,7 +53,7 @@
     <button type="button" class="quiet-button" id="retry">Try again</button>
   </div>
 
-  <main class="layout">
+  <main class="layout" id="tool" data-strip="tool">
     <section class="observe" aria-labelledby="spectrum-title">
       <figure class="plate" id="spectrum-figure">
         <div class="plate-head">
@@ -215,7 +232,7 @@
     </aside>
   </main>
 
-  <footer class="colophon">
+  <footer class="colophon" id="method">
     <p>
       Spectra come from the project's simulator: white noise, two granulation components and
       Lorentzian modes at the asymptotic frequencies, with exponential noise in every bin.
@@ -226,6 +243,7 @@
   </footer>
 
   <script src="/static/charts.js"></script>
+  <script src="/static/scenes.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

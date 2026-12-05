@@ -52,8 +52,9 @@ def test_page_and_static_files_are_served():
     page = client.get("/")
     assert page.status_code == 200
     assert "StarPulse" in page.text
-    for name in ("styles.css", "charts.js", "app.js"):
+    for name in ("styles.css", "charts.js", "scenes.js", "app.js"):
         assert client.get(f"/static/{name}").status_code == 200
+        assert f"/static/{name}" in page.text  # and the page actually loads it
 
 
 def test_simulate_shapes_and_truth():

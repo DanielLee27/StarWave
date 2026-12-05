@@ -6,13 +6,6 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const STOPS = [27, 54, 80, 180, 365];
-  const MISSION = {
-    27: "one TESS sector",
-    54: "two TESS sectors",
-    80: "about one Kepler quarter",
-    180: "two Kepler quarters",
-    365: "a year of Kepler",
-  };
   const PRESETS = {
     clear: { numax: 90, dnuOffset: 0, snr: 18, white: 8, linewidth: 0.12 },
     faint: { numax: 60, dnuOffset: 0, snr: 2.5, white: 120, linewidth: 0.2 },
@@ -382,7 +375,7 @@
     b.textContent = days + " d";
     b.dataset.days = days;
     b.style.left = maps.obs.toPos(days) / 10 + "%";
-    b.setAttribute("aria-label", days + " days, " + MISSION[days]);
+    b.setAttribute("aria-label", days + " days, " + SP.missionName(days));
     b.addEventListener("click", function () { stopPlay(); setObsDays(days); });
     stopsHost.appendChild(b);
   });
@@ -397,9 +390,7 @@
     stopsHost.querySelectorAll("button").forEach(function (b) {
       b.setAttribute("aria-pressed", String(+b.dataset.days === days));
     });
-    let mission = MISSION[days];
-    if (!mission) mission = days < 54 ? "between one and two TESS sectors" : days < 180 ? "a few months" : "most of a year";
-    $("fact-mission").textContent = mission;
+    $("fact-mission").textContent = SP.missionName(days);
     schedule(fromSlider ? 30 : 0);
     if (state.sweep) drawSweep();
   }
