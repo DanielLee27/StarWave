@@ -96,3 +96,21 @@ test stars included. Nothing was chosen from it.
 | A2 | Mass and radius by Monte Carlo with ν_max and Δν independent and T_eff exact | The predictor reports no correlation. **REVIEW** |
 | A3 | A stub predictor is used only when no trained model exists, and the page says so | Never show placeholder numbers as results |
 | A4 | The Δν ruler on the spectrum is anchored to the true central radial mode | The network does not estimate the comb's phase (ε) |
+
+### Front-end redesign (2026-12-05)
+
+Daniel chose the look (first screen "mix 1": the star, serif headline, readout
+strip along the bottom), the three scroll scenes, and keeping the tool. The
+design is in `docs/superpowers/specs/2026-12-05-front-end-redesign-design.md`.
+The rows below are Claude's calls.
+
+| # | Decision | Reason |
+|---|---|---|
+| F1 | Plain HTML/CSS/JS, no framework or animation library | Every line stays explainable; three sticky sections do not need a library |
+| F2 | The page is dark only; the light/dark toggle was removed | One look; the charts read their colours from one set of tokens. **REVIEW** if the light plate is wanted back |
+| F3 | Scene 3 numbers come from `/api/results` (the file `eval_real.py` writes), never typed into the page | The page cannot disagree with the result file |
+| F4 | Scene 3 shows both networks, but the tool still runs the simulation-only one; the scene says so | Switching the tool to the fine-tuned weights is a separate choice (T7). **REVIEW** |
+| F5 | Scene 2 builds its sentences from live responses and calls the 5% threshold provisional | If a retrained model stops declining the faint star, the page reports that instead of the old story |
+| F6 | Scroll position maps to observation length as T = 27·(365/27)^p | Equal scrolling gives an equal factor in frequency resolution |
+| F7 | Chart colours: slate for the classical method, two blues (dashed and solid) for the networks, with direct labels | Checked for colour-blind separation; blue keeps meaning "the network's claim" |
+| F8 | Rings pulse every 4 s; the caption says a real 60 μHz star takes 4.6 hours | Visible motion, stated honestly as sped up |

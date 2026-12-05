@@ -26,7 +26,7 @@ PyTorch is the CUDA 12.4 build (works on the RTX 4060; everything also runs on C
 
 | Command (from the project root, with `$py`) | What it does |
 |---|---|
-| `scripts\run_app.ps1` | Starts the interactive app at http://127.0.0.1:8000 |
+| `scripts\run_app.ps1` | Starts the app at http://127.0.0.1:8000: a first screen, three scroll scenes (watching longer, knowing when to stop, real-star results) and the interactive tool |
 | `& $py scripts\phase0_see_the_star_ring.py` | Phase 0: KIC 4448777 spectrum and classical estimates |
 | `& $py scripts\plot_synthetic_examples.py` | Example simulated spectra |
 | `& $py scripts\plot_crb.py` | Cramér–Rao bound versus observation length |
@@ -68,7 +68,8 @@ src/starpulse/
   predict.py       ensemble prediction, intervals, provisional abstention
   real_dataset.py  loads real chunks as network inputs, selects one split
   finetune.py      fine-tuning on real train stars with early stopping
-app/               FastAPI server + hand-written interactive page
+app/               FastAPI server + hand-written page (static/scenes.js: first screen,
+                   scroll scenes, readout strip; static/app.js: the interactive tool)
 scripts/           runnable entry points
 tests/             pytest (simulator, Fisher, scaling, splits, PSD, features, model, app)
 ```

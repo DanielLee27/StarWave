@@ -1767,12 +1767,145 @@ rel_err = np.abs(np.exp(result[&quot;ln_mean&quot;] - ln_true) - 1.0)</code></pr
 test stars is deliberately not offered.</p>
 
 <h3>The app</h3>
-<p><code>app/server.py</code> is a small web server (FastAPI). It has two addresses: <code>/api/meta</code> reports
-what is available, and <code>/api/simulate</code> takes a star's parameters and an observation length, simulates a
-spectrum, runs the ensemble, computes the Cramér–Rao bound and the mass and radius, and returns everything as JSON.
-The page in <code>app/static/</code> (HTML, CSS and JavaScript) draws it. If no trained network is found, the server
-uses <code>app/stub.py</code> and labels every number as a placeholder. The app currently loads the simulated-only
-networks.</p>
+<p><code>app/server.py</code> is a small web server (FastAPI). It has three addresses: <code>/api/meta</code> reports
+what is available; <code>/api/simulate</code> takes a star's parameters and an observation length, simulates a
+spectrum, runs the ensemble, computes the Cramér–Rao bound and the mass and radius, and returns everything as JSON;
+<code>/api/results</code> returns <code>outputs/real_val_comparison.json</code> exactly as
+<code>eval_real.py</code> wrote it. The page in <code>app/static/</code> (HTML, CSS and JavaScript) draws it. If no
+trained network is found, the server uses <code>app/stub.py</code> and labels every number as a placeholder. The app
+currently loads the simulated-only networks.</p>
+
+<h3>The front end: one page, four parts</h3>
+<p>The page is plain HTML, CSS and JavaScript with no framework and no build step. From top to bottom:</p>
+<ul>
+  <li><strong>The first screen</strong>: the star, its rings, the headline, and the default star's spectrum drawn as
+  an SVG line from a real <code>/api/simulate</code> response.</li>
+  <li><strong>Three scroll scenes</strong>: the same star watched from 27 to 365 days; a faint star the network
+  declines at 27 days and answers later; the real-star results from <code>/api/results</code>.</li>
+  <li><strong>The tool</strong>: the original interactive page (<code>app.js</code>), restyled.</li>
+  <li><strong>The readout strip</strong>, pinned to the bottom of the screen, showing the numbers for whatever is on
+  screen.</li>
+</ul>
+<p><code>charts.js</code> draws the charts, <code>scenes.js</code> runs the first screen, the scenes and the strip, and
+<code>app.js</code> runs the tool. The scene charts reuse the tool's spectrum chart (<code>SP.Spectrum</code>), so
+there is one drawing routine, not two.</p>
+
+<div class="note"><strong>The rule the page keeps.</strong> No number is typed into the HTML. Every value on screen
+comes from <code>/api/simulate</code> or <code>/api/results</code>, so the page cannot drift away from what the code
+and the result files say. Colours carry meaning: white is the truth, blue is what the network claims, hatching means
+the network declined.</div>
+
+<h3>How a scroll scene works</h3>
+<p>A scene is a tall section (three screens tall for the first one) with a panel inside that sticks to the screen
+while the section scrolls past. Two pieces make this work: CSS for the sticking, and a number between 0 and 1 for how
+far the section has scrolled.</p>
+<div class="file">app/static/styles.css, lines 222–227</div>
+<pre><code>.scene { position: relative; border-top: 1px solid var(--rule-soft); }
+.scene-longer { height: 300vh; }
+.scene-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;</code></pre>
+<ul>
+  <li><code>position: sticky; top: 0</code>: the panel scrolls normally until its top reaches the top of the screen,
+  then stays there until the end of its section pushes it away. No JavaScript is needed for that part.</li>
+  <li><code>height: 300vh</code> on the section and <code>100svh</code> on the panel: the panel stays on screen for
+  two screen-heights of scrolling. That distance is what the scene "plays" over.</li>
+</ul>
+<div class="file">app/static/scenes.js, lines 207–212</div>
+<pre><code>function sceneProgress(section) {
+  const r = section.getBoundingClientRect();
+  const span = r.height - window.innerHeight;
+  if (span &lt;= 0) return 0;
+  return Math.min(1, Math.max(0, -r.top / span));
+}</code></pre>
+<ul>
+  <li><code>getBoundingClientRect()</code> gives the section's position relative to the screen; <code>r.top</code>
+  goes negative as the section scrolls up.</li>
+  <li><code>span</code> is how far the section can scroll while its panel sticks: its height minus one screen.</li>
+  <li><code>-r.top / span</code> is 0 when the section's top meets the top of the screen and 1 when its bottom meets
+  the bottom. It is clamped so it never leaves [0, 1].</li>
+</ul>
+
+<h3>From scroll position to observation length</h3>
+<div class="file">app/static/scenes.js, lines 256–267</div>
+<pre><code>function targetDays(p) {
+  if (reduceMotion.matches) return MISSION_STEPS[Math.min(4, Math.floor(p * 5))];
+  return 27 * Math.pow(365 / 27, p); // log scale, like the tool&#x27;s slider
+}
+// The longest length already loaded that is not longer than the target,
+// so fast scrolling never waits for the server.
+function pick(target) {
+  let best = null;
+  for (const d of LONGER_DAYS) if (loaded.has(d) &amp;&amp; d &lt;= target + 1e-6) best = d;
+  if (best == null) for (const d of LONGER_DAYS) if (loaded.has(d)) return d;
+  return best;
+}</code></pre>
+<ul>
+  <li>The progress p is turned into a length on a logarithmic scale:</li>
+</ul>
+<div class="eq">T = 27 · (365 / 27)<sup>p</sup> days &nbsp;&nbsp; (p = 0 → 27 d, p = ½ → 99 d, p = 1 → 365 d)</div>
+<ul>
+  <li>Log scale because what matters is the ratio: going from 27 to 54 days doubles the frequency resolution, exactly
+  as going from 180 to 360 does. Equal scrolling distance gives an equal factor of improvement.</li>
+  <li>For visitors who asked their system for reduced motion, p snaps to the five mission lengths instead.</li>
+  <li><code>pick</code> chooses the longest length already downloaded that does not exceed T. If the visitor scrolls
+  faster than the server answers, the scene shows the nearest length it has, never a blank chart.</li>
+</ul>
+<div class="file">app/static/scenes.js, lines 285–296</div>
+<pre><code>async function prefetch() {
+  for (const d of LONGER_DAYS) {
+    if (loaded.has(d)) continue;
+    try {
+      loaded.set(d, await SP.api(DEFAULT_STAR, d, true));
+    } catch (err) {
+      console.warn(&quot;StarPulse scene 1:&quot;, err.message);
+      return;
+    }
+    update();
+  }
+}</code></pre>
+<ul>
+  <li>After the first screen has loaded, twelve lengths from 27 to 365 days are requested one after another and kept
+  in a <code>Map</code>. Each takes about 50 ms locally, so the whole scene is ready within a second.</li>
+  <li>The noise in <code>/api/simulate</code> is built so that a longer observation extends the same noise series
+  (<code>coherent_exp_noise</code> in <code>server.py</code>). Scrolling therefore looks like watching one star for
+  longer, not like jumping between different random spectra.</li>
+</ul>
+
+<h3>The readout strip</h3>
+<div class="file">app/static/scenes.js, lines 121–129</div>
+<pre><code>function pickActive() {
+  const line = window.innerHeight * 0.6;
+  let found = null;
+  document.querySelectorAll(&quot;[data-strip]&quot;).forEach(function (el) {
+    const r = el.getBoundingClientRect();
+    if (r.top &lt;= line &amp;&amp; r.bottom &gt; line) found = el.dataset.strip;
+  });
+  if (found !== active) { active = found; render(); }
+}</code></pre>
+<ul>
+  <li>Every section that feeds the strip carries a <code>data-strip</code> name. The strip shows the section that
+  crosses a line 60% of the way down the screen.</li>
+  <li>Each section stores its cells with <code>SP.strip.set(name, cells)</code>; the tool calls it every time it
+  shows a new spectrum, so in the tool the strip mirrors the reading panel.</li>
+</ul>
+<div class="file">app/static/scenes.js, lines 47–53</div>
+<pre><code>/* &quot;6.27 ± 0.28&quot;: the spread to two significant figures, the value rounded
+   to the same decimal place (more digits would claim precision we lack). */
+function plusMinus(value, spread) {
+  if (!(spread &gt; 0)) return SP.fmt(value, 3);
+  const decimals = Math.max(0, 1 - Math.floor(Math.log10(spread)));
+  return value.toFixed(decimals) + &quot; ± &quot; + spread.toFixed(decimals);
+}</code></pre>
+<ul>
+  <li>Numbers are written as value ± spread, with the spread rounded to two significant figures and the value rounded
+  to the same decimal place. "1.38 ± 0.33" is honest; "1.4 ± 0.083" claims a precision on the spread that the value
+  does not have.</li>
+</ul>
+<div class="warn"><strong>Scene 2 depends on the model.</strong> Today the faint star is declined at 27 days (Δν
+uncertainty 8.7% against the provisional 5% line) and answered at 40 days. The scene builds its sentences from the
+responses, so if a retrained network answers at 27 days the page says so instead of telling the old story.</div>
 
 <h3>The tests</h3>
 <p>Each file in <code>tests/</code> contains small functions starting with <code>test_</code>. Running
@@ -1970,6 +2103,12 @@ stars, because real spectra contain features it had never been wrong about.</p><
 
 <details><summary>A 2% error in Δν gives what error in mass?</summary>
 <p>About 8%, because mass goes as Δν⁻⁴.</p></details>
+<details><summary>In the first scroll scene, why is the scroll position mapped to the observation length on a log scale?</summary>
+<p>Frequency resolution is 1/T, so what matters is the ratio of lengths: 27 → 54 days improves it by the same factor as
+180 → 360 days. With T = 27 · (365/27)<sup>p</sup>, equal scrolling gives equal factors.</p></details>
+<details><summary>Why does the page fetch the real-star results from <code>/api/results</code> instead of writing the numbers into the HTML?</summary>
+<p>So the page can never disagree with the result file. If the evaluation is rerun, the page shows the new numbers
+without anyone retyping them.</p></details>
 
 </main>
 </body>
