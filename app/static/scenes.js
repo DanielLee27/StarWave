@@ -44,6 +44,14 @@
   const NU_MAX = '<span class="q">ν<sub>max</sub></span>';
   const DNU = '<span class="q">Δν</span>';
 
+  /* "6.27 ± 0.28": the spread to two significant figures, the value rounded
+     to the same decimal place (more digits would claim precision we lack). */
+  function plusMinus(value, spread) {
+    if (!(spread > 0)) return SP.fmt(value, 3);
+    const decimals = Math.max(0, 1 - Math.floor(Math.log10(spread)));
+    return value.toFixed(decimals) + " ± " + spread.toFixed(decimals);
+  }
+
   /* One simulation response -> the strip's cells.
      kind: "fact" (about the observation), "net" (the network's claim),
      "withheld" (the network declined: no number is shown as a claim). */
@@ -51,22 +59,22 @@
     const p = data.prediction, d = data.derived;
     const placeholder = data.prediction_source === "placeholder";
     const declined = !p || p.abstain;
-    const claim = function (key, labelHtml, value, spread, unit, digits) {
+    const claim = function (key, labelHtml, value, spread, unit) {
       if (declined || value == null) {
         return { key, labelHtml, value: p ? "declines" : "no estimate", unit: "", kind: "withheld" };
       }
       return {
         key, labelHtml, kind: "net",
-        value: SP.fmt(value, digits) + " ± " + SP.fmt(spread, 2),
+        value: plusMinus(value, spread),
         unit: unit + (placeholder ? " (placeholder)" : ""),
       };
     };
     const cells = [
       { key: "days", labelHtml: "Watched for", value: Math.round(data.obs_days) + " d", unit: SP.missionName(data.obs_days), kind: "fact" },
       { key: "bins", labelHtml: "Frequency bins", value: SP.fmt(data.bin_width, 2), unit: "μHz wide", kind: "fact" },
-      claim("numax", NU_MAX, p && p.numax, p && p.numax * p.numax_rel_sigma, "μHz", 3),
-      claim("dnu", DNU, p && p.dnu, p && p.dnu * p.dnu_rel_sigma, "μHz", 3),
-      claim("mass", "Mass", d && d.mass.median, d && (d.mass.p84 - d.mass.p16) / 2, "M☉", 2),
+      claim("numax", NU_MAX, p && p.numax, p && p.numax * p.numax_rel_sigma, "μHz"),
+      claim("dnu", DNU, p && p.dnu, p && p.dnu * p.dnu_rel_sigma, "μHz"),
+      claim("mass", "Mass", d && d.mass.median, d && (d.mass.p84 - d.mass.p16) / 2, "M☉"),
     ];
     cells.push({
       key: "verdict", labelHtml: "Verdict", kind: declined ? "withheld" : "net", verdict: true,
@@ -191,5 +199,108 @@
     }
   }
 
-  SP.scenes = { DEFAULT_STAR, reduceMotion, ready: startHero() };
+  // ---------- scroll progress ----------
+
+  /* How far a tall section has scrolled past its sticky panel: 0 when its top
+     reaches the top of the screen, 1 when its bottom reaches the bottom. */
+  function sceneProgress(section) {
+    const r = section.getBoundingClientRect();
+    const span = r.height - window.innerHeight;
+    if (span <= 0) return 0;
+    return Math.min(1, Math.max(0, -r.top / span));
+  }
+
+  const scrollHandlers = [];
+  let scrollQueued = false;
+  function runScrollHandlers() {
+    scrollQueued = false;
+    for (const fn of scrollHandlers) fn();
+  }
+  function onScroll() {
+    if (scrollQueued) return;
+    scrollQueued = true;
+    requestAnimationFrame(runScrollHandlers);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+
+  function claimText(data) {
+    const p = data.prediction, t = data.truth;
+    const truth = "true " + DNU + " " + SP.fmt(t.dnu, 3) + " μHz";
+    if (!p || p.dnu == null) return "No estimate. " + truth + ".";
+    const sigma = SP.pct(p.dnu_rel_sigma);
+    if (p.abstain) return "Network declines (its " + DNU + " uncertainty is " + sigma + "). " + truth + ".";
+    return "Network: <b>" + DNU + " = " + SP.fmt(p.dnu, 3) + " μHz ± " + sigma + "</b>; " + truth + ".";
+  }
+
+  // ---------- scene 1: watching longer ----------
+
+  const LONGER_DAYS = [27, 33, 40, 47, 54, 66, 80, 104, 135, 180, 256, 365];
+  const MISSION_STEPS = [27, 54, 80, 180, 365];
+
+  function milestone(days) {
+    if (days < 80) return "A TESS sector or two. The teeth of the comb blur together.";
+    if (days < 180) return "A Kepler quarter. The spacing starts to show.";
+    return "Half a year and more. Every tooth stands apart.";
+  }
+
+  function setupLonger(first) {
+    const section = $("scene-longer"), canvas = $("longer-canvas");
+    const chart = SP.Spectrum(canvas);
+    chart.setView("zoom");
+    const loaded = new Map();
+    if (first) loaded.set(27, first);
+    let shown = null;
+
+    function targetDays(p) {
+      if (reduceMotion.matches) return MISSION_STEPS[Math.min(4, Math.floor(p * 5))];
+      return 27 * Math.pow(365 / 27, p); // log scale, like the tool's slider
+    }
+    // The longest length already loaded that is not longer than the target,
+    // so fast scrolling never waits for the server.
+    function pick(target) {
+      let best = null;
+      for (const d of LONGER_DAYS) if (loaded.has(d) && d <= target + 1e-6) best = d;
+      if (best == null) for (const d of LONGER_DAYS) if (loaded.has(d)) return d;
+      return best;
+    }
+    function render(days) {
+      const data = loaded.get(days);
+      chart.set(data);
+      $("longer-days").textContent = days;
+      $("longer-milestone").textContent = milestone(days);
+      $("longer-claim").innerHTML = claimText(data);
+      const p = data.prediction;
+      canvas.setAttribute("aria-label", "Spectrum around the oscillations after " + days + " days" +
+        (p && p.dnu != null && !p.abstain ? "; network Δν " + SP.fmt(p.dnu, 3) + " μHz ± " + SP.pct(p.dnu_rel_sigma) : "; no network answer") + ".");
+      SP.strip.set("longer", SP.stripCells(data));
+    }
+    function update() {
+      const days = pick(targetDays(sceneProgress(section)));
+      if (days == null || days === shown) return;
+      shown = days;
+      render(days);
+    }
+    async function prefetch() {
+      for (const d of LONGER_DAYS) {
+        if (loaded.has(d)) continue;
+        try {
+          loaded.set(d, await SP.api(DEFAULT_STAR, d, true));
+        } catch (err) {
+          console.warn("StarPulse scene 1:", err.message);
+          return;
+        }
+        update();
+      }
+    }
+    scrollHandlers.push(update);
+    window.addEventListener("resize", function () { chart.draw(); });
+    update();
+    prefetch();
+  }
+
+  const ready = startHero();
+  ready.then(function (first) { setupLonger(first); });
+
+  SP.scenes = { DEFAULT_STAR, reduceMotion, ready };
 })();

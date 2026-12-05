@@ -43,6 +43,29 @@
     </div>
   </header>
 
+  <section class="scene scene-longer" id="scene-longer" data-strip="longer" aria-labelledby="longer-title">
+    <div class="scene-sticky">
+      <div class="scene-text">
+        <h2 id="longer-title">Keep watching the same star</h2>
+        <p class="scene-days"><span id="longer-days">27</span> days</p>
+        <p class="scene-milestone" id="longer-milestone"></p>
+        <p class="scene-claim" id="longer-claim"></p>
+        <p class="scene-hint">Scroll to keep watching, up to a year.</p>
+      </div>
+      <figure class="scene-figure">
+        <div class="canvas-wrap scene-canvas">
+          <canvas id="longer-canvas" role="img" aria-label="Spectrum around the oscillations."></canvas>
+        </div>
+        <ul class="legend" aria-label="Legend">
+          <li><span class="key key-data"></span>observed</li>
+          <li><span class="key key-model"></span>true spectrum</li>
+          <li><span class="key key-truth"></span>true peaks</li>
+          <li><span class="key key-estimate"></span>network: <span class="q">ν<sub>max</sub></span> band, <span class="q">Δν</span> ruler</li>
+        </ul>
+      </figure>
+    </div>
+  </section>
+
   <aside class="readout-bar" id="readout" aria-label="Readout for the star on screen" hidden>
     <div class="readout-cells" id="readout-cells"></div>
   </aside>

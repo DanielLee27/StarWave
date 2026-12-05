@@ -215,6 +215,65 @@ body { padding-bottom: var(--readout-h); }
   .hero-spectrum { height: 15vh; }
 }
 
+/* ---------- scroll scenes ----------
+   A scene is a tall section with a panel that sticks to the screen while the
+   section scrolls past. How far the section has scrolled (0 to 1) drives it. */
+
+.scene { position: relative; border-top: 1px solid var(--rule-soft); }
+.scene-longer { height: 300vh; }
+.scene-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
+  padding: calc(var(--topbar-h) + 1.5rem) var(--gutter) calc(var(--readout-h) + 1.5rem);
+  max-width: 100rem;
+  margin: 0 auto;
+}
+.scene h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 1rem + 1.8vw, 2.5rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.scene-days {
+  font-family: var(--serif);
+  font-size: clamp(1.4rem, 1rem + 1vw, 1.9rem);
+  color: var(--ink-2);
+  margin-top: 1.25rem;
+}
+.scene-days span {
+  font-size: clamp(3.6rem, 2rem + 5vw, 6.5rem);
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  margin-right: 0.15em;
+}
+.scene-milestone { font-family: var(--serif); font-size: 1.15rem; line-height: 1.45; margin-top: 1rem; min-height: 3em; }
+.scene-claim { font-size: 0.98rem; color: var(--ink-2); margin-top: 0.75rem; min-height: 2.9em; }
+.scene-claim b { color: var(--cobalt-strip); font-weight: 600; }
+.scene-hint { font-size: 0.82rem; color: var(--slate); margin-top: 1.5rem; }
+.scene-figure { min-width: 0; }
+.scene-canvas { height: min(60vh, 560px); }
+
+@media (max-width: 860px) {
+  .scene-sticky {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 1rem;
+  }
+  .scene-days { margin-top: 0.5rem; }
+  .scene-days span { font-size: 3rem; }
+  .scene-milestone { font-size: 1rem; min-height: 0; }
+  .scene-hint { display: none; }
+  .scene-canvas { height: 38vh; }
+  .scene-figure .legend { display: none; }
+}
+
 /* ---------- readout strip (pinned to the bottom of the screen) ---------- */
 
 .readout-bar {
