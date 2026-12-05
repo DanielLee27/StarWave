@@ -1,61 +1,30 @@
-/* StarPulse. A photographic plate and the reading taken from it.
+/* StarPulse. A star, its spectrum, and the reading taken from it.
    One colour rule: ink is what is true, cobalt is what the network claims,
-   hatching is "no measurement". Amber belongs to the star's disc and to the
-   placeholder notice, nothing else. */
+   hatching is "no measurement". Amber belongs to the star and to the
+   placeholder notice, nothing else. The page is dark only. */
 
 :root {
-  --glass: #e6ebee;
-  --sheet: #f5f7f8;
-  --ink: #14202b;
-  --ink-2: #44525f;
-  --slate: #73828f;
-  --rule: #b6c1c9;
-  --rule-soft: #d3dbe0;
-  --cobalt: #2146c7;
-  --cobalt-68: rgba(33, 70, 199, 0.30);
-  --cobalt-95: rgba(33, 70, 199, 0.13);
-  --amber: #b97a10;
-  --amber-wash: #f3e6c6;
-  --hatch: rgba(20, 32, 43, 0.28);
-
-  --serif: "STIX Two Text", "STIX Two Math", "Cambria", "Times New Roman", serif;
-  --sans: "Archivo", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --thumb: 22px;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --glass: #0f1b2d;
-    --sheet: #0a1422;
-    --ink: #e6ecf2;
-    --ink-2: #a8b6c5;
-    --slate: #6c8098;
-    --rule: #34475f;
-    --rule-soft: #22334a;
-    --cobalt: #8eadff;
-    --cobalt-68: rgba(142, 173, 255, 0.34);
-    --cobalt-95: rgba(142, 173, 255, 0.15);
-    --amber: #e3ab42;
-    --amber-wash: #33290f;
-    --hatch: rgba(230, 236, 242, 0.30);
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --glass: #0f1b2d;
-  --sheet: #0a1422;
-  --ink: #e6ecf2;
+  --glass: #08142a;      /* page: navy */
+  --deep: #050b17;       /* vignette edges, the readout strip */
+  --sheet: #0c1a33;      /* panels and plot backgrounds */
+  --ink: #e9eef4;
   --ink-2: #a8b6c5;
   --slate: #6c8098;
   --rule: #34475f;
   --rule-soft: #22334a;
   --cobalt: #8eadff;
+  --cobalt-strip: #a9c0ff;
   --cobalt-68: rgba(142, 173, 255, 0.34);
   --cobalt-95: rgba(142, 173, 255, 0.15);
   --amber: #e3ab42;
   --amber-wash: #33290f;
-  --hatch: rgba(230, 236, 242, 0.30);
+  --hatch: rgba(233, 238, 244, 0.30);
+  --grid: rgba(142, 173, 255, 0.08);
+
+  --serif: "STIX Two Text", "STIX Two Math", "Cambria", "Times New Roman", serif;
+  --sans: "Archivo", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --thumb: 22px;
+  --gutter: clamp(1rem, 3vw, 2.5rem);
   color-scheme: dark;
 }
 

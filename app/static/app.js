@@ -449,31 +449,6 @@
   $("fold-est").addEventListener("click", function () { state.fold = "est"; if (state.data) echelle.set(state.data, foldValue(state.data)); });
   $("fold-true").addEventListener("click", function () { state.fold = "true"; if (state.data) echelle.set(state.data, foldValue(state.data)); });
 
-  // theme
-  function currentTheme() {
-    return document.documentElement.dataset.theme ||
-      (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  }
-  function syncThemeButton() {
-    const dark = currentTheme() === "dark";
-    $("theme-toggle").textContent = dark ? "Light plate" : "Dark plate";
-    $("theme-toggle").setAttribute("aria-pressed", String(dark));
-    $("theme-toggle").setAttribute("aria-label", "Switch to the " + (dark ? "light" : "dark") + " theme");
-  }
-  function redrawAll() {
-    spectrum.draw(); echelle.draw();
-    if (state.data) show(state.data);
-    if (state.sweep) drawSweep();
-  }
-  $("theme-toggle").addEventListener("click", function () {
-    const next = currentTheme() === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("starpulse-theme", next); } catch (e) {}
-    syncThemeButton();
-    redrawAll();
-  });
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { syncThemeButton(); redrawAll(); });
-
   let resizeTimer = 0;
   window.addEventListener("resize", function () {
     clearTimeout(resizeTimer);
@@ -503,7 +478,6 @@
   }
 
   syncInputs();
-  syncThemeButton();
   setObsDays(27);
   clearTimeout(debounceTimer);
   drawSweep();

@@ -5,14 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>StarPulse</title>
   <meta name="description" content="Drag the observation length and watch how well a neural network can measure a red giant's oscillations, and when it declines to answer.">
-  <meta name="color-scheme" content="light dark">
-  <script>
-    // Apply a saved theme before first paint.
-    try {
-      var saved = localStorage.getItem("starpulse-theme");
-      if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
-    } catch (e) {}
-  </script>
+  <meta name="color-scheme" content="dark">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
@@ -35,7 +28,6 @@
         it is, and declines when the data cannot support an answer.
       </p>
     </div>
-    <button type="button" class="quiet-button" id="theme-toggle" aria-pressed="false">Dark plate</button>
   </header>
 
   <div class="notice" id="server-notice" role="alert" hidden>
