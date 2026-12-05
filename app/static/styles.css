@@ -884,4 +884,5 @@ svg text { font-family: var(--sans); font-stretch: 88%; fill: var(--ink-2); font
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+  html { scroll-behavior: auto; }  /* nav links jump instead of gliding */
 }

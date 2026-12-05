@@ -17,7 +17,7 @@ thousands of package files):
 ```powershell
 $py = "C:\Users\danie\.venvs\starpulse\Scripts\python.exe"
 & $py -m pip install -e ".[dev,app]"     # already done once
-& $py -m pytest                           # 96 tests, about 30 s
+& $py -m pytest                           # 102 tests, about 30 s
 ```
 
 PyTorch is the CUDA 12.4 build (works on the RTX 4060; everything also runs on CPU).
