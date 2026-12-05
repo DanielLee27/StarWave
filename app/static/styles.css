@@ -257,6 +257,8 @@ body { padding-bottom: var(--readout-h); }
 .scene-claim { font-size: 0.98rem; color: var(--ink-2); margin-top: 0.75rem; min-height: 2.9em; }
 .scene-claim b { color: var(--cobalt-strip); font-weight: 600; }
 .scene-hint { font-size: 0.82rem; color: var(--slate); margin-top: 1.5rem; }
+.scene-stop { height: 200vh; }
+.scene-footnote { font-size: 0.82rem; color: var(--slate); margin-top: 1.5rem; max-width: 40ch; }
 .scene-figure { min-width: 0; }
 .scene-canvas { height: min(60vh, 560px); }
 

@@ -299,8 +299,88 @@
     prefetch();
   }
 
+  // ---------- scene 2: knowing when to stop ----------
+
+  // The tool's "Faint and noisy" preset.
+  const FAINT_STAR = { numax: 60, snr: 2.5, white: 120, linewidth: 0.2, teff: 4800, seed: 0 };
+  const LATER_DAYS = [40, 54, 80, 180, 365];
+
+  /* The threshold the network compared against, read from its own reason
+     text ("dnu uncertainty 8.7% exceeds 5% threshold"). */
+  function thresholdPct(prediction) {
+    for (const reason of (prediction && prediction.abstain_reasons) || []) {
+      const m = /([\d.]+)%\s*threshold/.exec(String(reason));
+      if (m) return m[1];
+    }
+    return "5";
+  }
+
+  async function setupStop() {
+    const section = $("scene-stop"), canvas = $("stop-canvas");
+    const chart = SP.Spectrum(canvas);
+    chart.setView("zoom");
+    let first, later = null;
+    try {
+      first = await SP.api(FAINT_STAR, 27, true);
+      if (first.prediction && first.prediction.abstain) {
+        // Keep watching until the network is willing to answer.
+        for (const d of LATER_DAYS) {
+          const data = await SP.api(FAINT_STAR, d, true);
+          if (data.prediction && !data.prediction.abstain) { later = data; break; }
+          later = data; // still declining; shown as such if nothing answers
+        }
+      }
+    } catch (err) {
+      console.warn("StarPulse scene 2:", err.message);
+      return;
+    }
+    const thr = thresholdPct(first.prediction);
+    $("stop-footnote").textContent = "The " + thr + "% line is provisional: it will be chosen on validation stars before the final test.";
+
+    function describe(data, isFirst) {
+      const p = data.prediction, days = Math.round(data.obs_days);
+      const truth = "True " + DNU + " is " + SP.fmt(data.truth.dnu, 3) + " μHz.";
+      if (!p) return { text: "No estimate for this star.", claim: truth };
+      if (p.abstain) {
+        return {
+          text: isFirst
+            ? "Here the network declines. Saying “can’t tell” is the right answer."
+            : "Even after " + days + " days the network still declines.",
+          claim: "Its " + DNU + " uncertainty is " + SP.pct(p.dnu_rel_sigma) + ", above the " + thr + "% it may answer with. " + truth,
+        };
+      }
+      return {
+        text: isFirst
+          ? "This star is answered even at " + days + " days."
+          : days + " days in, it commits.",
+        claim: "<b>" + DNU + " = " + SP.fmt(p.dnu, 3) + " μHz ± " + SP.pct(p.dnu_rel_sigma) + "</b>. " + truth,
+      };
+    }
+
+    let shown = null;
+    function update() {
+      const data = sceneProgress(section) < 0.5 || !later ? first : later;
+      if (data === shown) return;
+      shown = data;
+      const words = describe(data, data === first);
+      chart.set(data);
+      $("stop-days").textContent = Math.round(data.obs_days);
+      $("stop-text").textContent = words.text;
+      $("stop-claim").innerHTML = words.claim;
+      canvas.setAttribute("aria-label", "Spectrum of a faint star after " + Math.round(data.obs_days) + " days. " +
+        $("stop-text").textContent + " " + $("stop-claim").textContent);
+      SP.strip.set("stop", SP.stripCells(data));
+    }
+    scrollHandlers.push(update);
+    window.addEventListener("resize", function () { chart.draw(); });
+    update();
+  }
+
   const ready = startHero();
-  ready.then(function (first) { setupLonger(first); });
+  ready.then(function (first) {
+    setupLonger(first);
+    setupStop();
+  });
 
   SP.scenes = { DEFAULT_STAR, reduceMotion, ready };
 })();
