@@ -132,7 +132,92 @@ test of whether the network reads the comb.
 
 ---
 
-## Phases 4–6 — not started
+## Phase 4 — Calibration, abstention, mass/radius (first version, 300 stars)
 
-`calibrate.py`, `evaluate.py`, conformal calibration, the abstention rule
-chosen on validation, the signature figure, the TESS blind test.
+**Built (overnight, by Claude alone; read `DECISIONS.md` P1–P12):**
+`calibrate.py`, `scripts/calibrate_real.py`, 7 tests in `test_calibrate.py`,
+`calibration.json` next to each set of weights (the predictor loads it),
+`outputs/phase4_checkpoints_finetuned.png/.json` (and the same for the
+synthetic-only ensemble). Study guide chapter 15, textbook chapter 17.
+
+**Result (fine-tuned ensemble, 51 validation stars, every number cross-fitted
+over 5 folds of stars):**
+- Δν coverage, raw → conformal: 68% level 64–71% → 67–72%; 95% level 88–92% → 94–98%.
+- Abstention threshold: calibrated σ(Δν) ≤ 8.0%. The network then declines
+  30% of 27-day chunks, 13% at 54 d, 4% at 80 d, ~0 beyond. Among answered
+  chunks 5.9% are still > 10% off (target 5%; the overshoot is the honest
+  cost of choosing on other stars).
+- Mass, answered chunks: median error 8.1% at 27 d to 3.1% at 365 d; the 68%
+  interval holds the catalog mass 60–66% of the time (slightly too narrow).
+- **Prior leakage confirmed.** Slope of network mass against catalog mass:
+  0.18 at 27 d, 0.59 at 365 d (1 = no shrinkage). Stars far from the
+  ν_max–Δν relation get Δν wrong by 6.5% even at 365 d (typical stars 0.4%).
+
+**Key ideas**
+- z = (truth − prediction)/σ is N(0, 1) when σ is honest; coverage and PIT test that.
+- Split conformal: q = the ⌈(n+1)(1−α)⌉-th smallest |z| gives ≥ 1−α coverage on exchangeable new data, whatever the model.
+- Heavy tails need a separate multiplier per level.
+- Cross-fitting: never grade a calibration on the data that set it.
+- Mass is what the ν_max–Δν relation leaves out, so mass shrinkage measures prior reliance.
+
+**Questions**
+1. What does "calibrated" mean? *The stated 68% interval contains the truth 68% of the time on new data.*
+2. What does conformal prediction guarantee, and under what assumption? *Marginal coverage ≥ the level, if the new chunk and the calibration chunks are exchangeable. Not coverage for every kind of star, and chunks of one star are not independent.*
+3. Why does the 95% interval need a bigger correction than the 68%? *The residuals have heavy tails: a few catastrophic chunks (wrong hump, star far from the relation).*
+4. Why choose the threshold as the largest that keeps the promise? *Abstaining is free to promise and useless; answer as often as possible within the error budget.*
+5. Why is the network's mass slope below 1 even at 365 days? *It learnt in training that Δν almost always sits within ~6% of the relation, so when the comb disagrees it partly trusts the relation instead.*
+
+---
+
+### Phase 4b — The wide-prior experiment
+
+**Built:** `TrainConfig.dnu_scatter`, `checkpoints_wide/` (12% prior) and
+`checkpoints_wide_finetuned/`. Mass slope at 365 d 0.59 → 0.72; Δν error on
+stars far from the relation at 365 d 6.5% → 1.9%; a small cost on typical
+stars (0.40% → 0.56% at 365 d). Chosen as the final model by the rule written
+down beforehand (`DECISIONS.md` E1, E13).
+
+**Questions**
+1. Why does a wider prior help on unusual stars? *During training the network sees more stars whose comb disagrees with the relation, so it learns to trust the comb.*
+2. Why does it cost a little on typical stars? *A narrow prior is extra information that is right for most stars; widening it throws some away.*
+3. Why decide the selection rule before looking? *Otherwise the choice can drift toward whatever looks best on the data you then report.*
+
+---
+
+## Phase 5 — Final evaluation and the signature figure (done once)
+
+**Built:** `scripts/evaluate.py`, `fisher.prior_fisher` (Bayesian bound),
+`outputs/phase5_test_real_300_checkpoints_wide_finetuned.png/.json`, the
+test-run log `outputs/phase5_TEST_RUN.json`.
+
+**Result (42 test stars):** Δν 1σ-equivalent error 6.5% (27 d) → 0.8% (365 d)
+on all chunks, 3.9% → 0.7% on answered ones; baseline 349% → 3.2%. Δν 95%
+intervals cover 94–100%. At 27 d the network on all chunks is worse than the
+"relation applied to the true ν_max" oracle (6.5% vs 5.5%). ν_max is below the
+ordinary CRB everywhere and slightly below the Bayesian bound: reported as
+unresolved. Full table in `README.md`.
+
+**Key ideas**
+- Compare a bound with a 1σ-equivalent error (68th percentile of |error|), not the median (0.67σ for a Gaussian).
+- The CRB holds for unbiased estimators using the data alone; an estimator with a prior can beat it. The van Trees bound adds the prior's Fisher information.
+- A test set is spent the moment you look at it: one run, logged.
+
+**Questions**
+1. Why can a network legitimately beat the Cramér–Rao bound? *It uses prior information (here, the granulation–ν_max relations); the CRB assumes an unbiased estimator that uses only the data.*
+2. What is the van Trees bound? *(F_data + J_prior)⁻¹: the same bound with the prior's information added.*
+3. Why is a 42-star test set weak evidence? *Chunks of one star are correlated, so the effective sample is closer to 42 than to 1,057; the bootstrap bands resample stars for that reason.*
+
+---
+
+## Phase 6 — Showcase (partly done)
+
+**Built:** `data_tess.py` (Hon et al. 2022 catalog; TESS 2-minute data averaged
+onto Kepler cadence), `scripts/tess_blind.py`, `GET /api/star` and the app's
+"A real star" section, the README rewritten around the results.
+
+**Not done:** the blind TESS run itself (MAST stopped answering overnight);
+the 1,500-star scale-up (same reason). Both commands are in the README.
+
+**Questions**
+1. Why bin TESS onto Kepler's cadence instead of retraining? *The network learnt Kepler's Nyquist frequency, bin grid and attenuation; matching them is the smallest change that keeps the input in-distribution.*
+2. What would make the TESS test unfair in the network's favour? *Picking the brightest stars, or adjusting anything after seeing the TESS results.*

@@ -25,8 +25,10 @@ Read it with the source file open next to it. File names are relative to
 12. Fine-tuning on real stars (`finetune.py`)
 13. Evaluating honestly (`scripts/eval_real.py`) and the results so far
 14. Mass and radius (`scaling.py`)
-15. What is still wrong, and what comes next
-16. Glossary
+15. Calibration, abstention and prior leakage (`calibrate.py`, Phase 4)
+16. The final evaluation (`scripts/evaluate.py`, Phase 5) and TESS (Phase 6)
+17. What is still wrong, and what comes next
+18. Glossary
 
 ---
 
@@ -1268,7 +1270,7 @@ The figure is `outputs/real_val_comparison.png`.
    alone, so on real data it is doing better than the relation could, even
    with a perfect ν_max. That is some evidence that it reads more than
    ν_max. It is not proof that it reads the comb; that needs a direct test
-   (chapter 15).
+   (chapter 17).
 6. **The floor.** The catalog's own median uncertainty on these stars is
    0.4% for Δν and 1.3% for ν_max. The fine-tuned 365-day errors (0.5% and
    1.1%) are at that level, so nothing better can be claimed there.
@@ -1327,34 +1329,277 @@ without approximation.
 
 ---
 
-## 15. What is still wrong, and what comes next
+## 15. Calibration, abstention and prior leakage (`calibrate.py`, Phase 4)
 
-Being able to list these is worth more in an interview than any single number.
+### The idea in one line
 
-1. **Prior leakage.** The simulator ties Δν to ν_max with 6% scatter. On
-   27-day synthetic data the network's Δν error equals what the relation alone
-   gives, so it is inferring Δν from ν_max rather than measuring the comb. Its
-   stated ν_max uncertainty has also been seen below the Cramér–Rao bound.
-   Ideas: widen the scatter in the prior; give the network an input that makes
-   the comb easier to read (an autocorrelation channel); report the "relation
-   only" error next to every Δν result.
-   A direct test: shuffle or smooth away the comb in real spectra and see
-   whether the Δν estimate changes.
-2. **Calibration.** After fine-tuning the 68% coverage is close, but the 95%
-   intervals hold only about 90%. Phase 4 fixes this with **conformal
-   prediction**: on validation stars, find the factor q such that
-   |error| ≤ q·σ for 68% of them, then multiply every σ by q. It guarantees the
-   right coverage on new data drawn the same way.
-3. **Weak baseline** at low ν_max and short chunks (chapter 6).
-4. **Unverified simulator relations** (the `VERIFY` comments).
-5. **Abstention thresholds** are placeholders.
-6. **Catalog labels are not perfect.** Their own quoted uncertainty is about
-   0.4% for Δν and 1.4% for ν_max (medians over the 300-star sample). Errors below that level cannot be claimed.
-7. **Test stars are untouched**, and must stay that way until Phase 5.
+Make the error bars *keep their promise* on stars the network has not trained
+on, decide when to say "can't tell", and check whether the network measures
+the star or recites its training prior.
+
+### The standardised residual z
+
+Every check works on
+
+```
+z = (ln truth − ln prediction) / σ
+```
+
+separately for ν_max and Δν. If σ is honest, z is a standard normal: |z| ≤ 1
+for 68% of chunks and |z| ≤ 1.96 for 95%. Two pictures of z:
+
+- **Coverage**: the share with |z| inside the Gaussian interval. Too low means
+  the bars are too narrow.
+- **PIT histogram** (probability integral transform): plot Φ(z), the normal
+  CDF of z. If σ is honest, Φ(z) is uniform on [0, 1], so the histogram is
+  flat. A U shape means too many big |z| (bars too narrow). A hump in the
+  middle means bars too wide. A slope means a bias.
+
+```python
+def coverage(z, level):
+    return float(np.mean(np.abs(z) <= norm.ppf(0.5 + level / 2)))
+```
+
+`norm.ppf(0.5 + 0.68/2)` is the z that leaves 16% in each tail (0.994).
+
+### Split conformal prediction
+
+Take the calibration chunks' scores sᵢ = |zᵢ|. Sort them. For a target level
+1 − α (say 95%), take
+
+```
+q = the ⌈(n + 1)(1 − α)⌉-th smallest score
+```
+
+and report the interval prediction ± q·σ.
+
+**Why it works.** Put the new chunk's score next to the n calibration scores.
+If all n + 1 are *exchangeable* (any ordering is equally likely, which holds
+when they are drawn the same way), the new score is equally likely to land at
+each of the n + 1 ranks. It lands at or below rank ⌈(n + 1)(1 − α)⌉ with
+probability ≥ 1 − α. That is the whole proof. No Gaussian assumption, no
+assumption that the network is any good. A bad network just gets a big q.
+
+```python
+def conformal_quantile(scores, level):
+    scores = np.sort(np.asarray(scores, dtype=np.float64))
+    rank = math.ceil((len(scores) + 1) * level)
+    return float(scores[rank - 1]) if rank <= len(scores) else math.inf
+```
+
+The `+ 1` counts the new chunk. With 10 points you cannot promise 95%
+(rank 11 of 10), so the honest answer is an unbounded interval (`inf`).
+
+**What it does not promise.** Coverage is *marginal*: on average over new
+chunks, not for every kind of star. A group of stars the network is bad at
+can be under-covered while others are over-covered. Fitting one q per
+observation length ("Mondrian" conformal) makes the promise hold within each
+length. The tests in `tests/test_calibrate.py` show the key property: on
+Student-t residuals (heavier tails than a Gaussian) the Gaussian 1.96
+under-covers, the conformal q does not.
+
+**Why one q per level, not one rescaled σ.** On real validation stars the
+68% quantile of |z| for Δν is about 1.0 (honest), but the 95% quantile is
+about 2.4, where a Gaussian would give 1.96. The tails are heavier than a
+Gaussian's: most chunks are fine, a few are badly wrong. One scale factor
+cannot fix both levels; two multipliers can.
+
+**Exchangeability caveat.** Chunks of the same star share noise and
+granulation, so they are not independent. The promise really holds at the
+level of stars, and the 365-day multiplier rests on only 47 chunks (one per
+star), so its 95% value is the 46th of 47 numbers: noisy.
+
+### Cross-fitting: grading without cheating
+
+The same 51 validation stars set the multipliers. Measuring coverage on them
+afterwards would be grading your own exam. So the stars are cut into 5 folds
+(all chunks of a star in the same fold); each fold gets multipliers fitted on
+the other four, and its coverage is measured with those. The final
+multipliers saved for the app use all 51 stars. The abstention threshold is
+cross-fitted the same way.
+
+```python
+def cross_fitted_multipliers(z, obs_days, folds, level):
+    for fold in np.unique(folds):
+        held_out = folds == fold
+        table = fit_calibration(z[~held_out], obs_days[~held_out], levels=(level,))
+        ...
+```
+
+### Abstention
+
+The network answers only if its *calibrated* 68% half-width on Δν is at most
+a threshold. The threshold is chosen on validation stars as the **largest**
+one for which at most 5% of the answered chunks are more than 10% off in Δν
+(10% in Δν is about 40% in mass). Largest means "answer as often as
+possible while keeping that promise".
+
+```python
+def choose_threshold(sigma, is_bad, max_bad_rate):
+    order = np.argsort(sigma)
+    bad_rate_if_cut_here = np.cumsum(is_bad[order]) / np.arange(1, len(order) + 1)
+    ok = np.flatnonzero(bad_rate_if_cut_here <= max_bad_rate)
+    return float(sigma[order][ok[-1]]) if len(ok) else 0.0
+```
+
+Read it as: sort chunks from most to least sure; `cumsum / count` is the bad
+rate if we answered the first k; keep the largest k whose rate is within the
+promise.
+
+The **accuracy versus abstention curve** shows the trade-off: drop the least
+sure chunks first and watch the bad rate of the rest fall. If σ carried no
+information the curve would be flat.
+
+### Mass and radius, with correlated errors
+
+ln M = 3 ln ν_max − 4 ln Δν + 1.5 ln T_eff + const. If the ν_max and Δν
+errors are correlated with correlation ρ,
+
+```
+Var(ln M) = 9 σ_ν² + 16 σ_Δν² − 24 ρ σ_ν σ_Δν
+```
+
+so a positive ρ *shrinks* the mass error. On validation stars ρ ≈ 0.27, and
+the Monte Carlo draws use it. T_eff is held fixed in the comparison because
+the catalog mass we compare with uses the same T_eff.
+
+The comparison mass is the scaling relation applied to the catalog's ν_max,
+Δν and T_eff. That equals Yu et al.'s `NoCorM` to ±0.4% (rounding), and a
+least-squares fit to their table recovers ν_max,☉ = 3090.0 and
+Δν,☉ = 135.10, the values in `constants.py`. So the solar references are now
+verified, not assumed.
+
+### Prior leakage: the shrinkage test
+
+A good mass estimator, plotted against the true mass, has slope 1. A
+estimator that ignores the data and always says "typical red giant" has slope
+0. The slope of ln M(network) against ln M(catalog) is therefore a direct
+measure of how much the network relies on its prior.
+
+Why mass in particular? Because mass is exactly what the ν_max–Δν relation
+leaves out: Δν ≈ ν_max^0.75 · M^−0.25 roughly, so a star's distance from the
+relation *is* its mass information. A network that leans on the relation
+erases it.
+
+Result for the fine-tuned network (validation stars): slope 0.18 at 27 days,
+0.34 at 54, 0.40 at 80, 0.52 at 180 and 0.59 at 365. Stars whose catalog Δν
+is more than 12% from the relation have a median Δν error of 6.5% at 365 days,
+against 0.4% for typical stars. The simulator's prior has 6% scatter; the
+real catalog has 5.6% in its core but 2.2% of stars beyond 18% (a Gaussian
+would put 0.27% there). The network rarely saw such stars in training and
+learnt to distrust the comb when it disagrees with the relation.
+
+**The experiment.** Pre-train again with 12% scatter (`--dnu-scatter 0.12`),
+fine-tune on the same stars, calibrate the same way. Result: mass slope at
+365 days 0.59 → 0.72, and the Δν error on relation outliers at 365 days
+6.5% → 1.9%, for a small cost on typical stars (0.40% → 0.56%). Both models
+answer equally often, so the rule written down in advance picked the wider
+prior. Shrinkage is reduced, not gone.
 
 ---
 
-## 16. Glossary
+## 16. The final evaluation (`evaluate.py`, Phase 5) and TESS (Phase 6)
+
+### Running the test set once
+
+A test set answers one question: how does the finished method do on stars it
+has never influenced? Every look at it that changes a choice turns it into a
+validation set. So: decide everything on validation (model, multipliers,
+threshold), **write down the rule for choosing the model before seeing its
+competitor's results**, then run the test stars once. `evaluate.py --split test`
+needs `--final`, logs the run in `outputs/phase5_TEST_RUN.json`, and refuses
+to run again unless told it is a second run (which is then recorded).
+
+### Comparing with a bound: 1σ, not the median
+
+The Cramér–Rao bound is a standard deviation. For a Gaussian error, |error|
+is below 1σ for 68.27% of cases but below 0.674σ for half of them. Comparing a
+*median* error with a 1σ bound would flatter the network by a factor 1.5. The
+figure therefore uses the 68.27th percentile of |error| for every method.
+
+### Beating the bound: the prior is information
+
+The ordinary CRB, (F⁻¹)ᵢᵢ, is a bound for **unbiased** estimators that use
+**only the data**. A network trained on simulated stars has learnt the
+simulator's prior: Δν ≈ 0.26 ν_max^0.77, granulation timescales ∝ ν_max, and
+so on. That is extra information, and an estimator using it can beat the
+ordinary bound without being wrong. The right yardstick is the **Bayesian
+(van Trees) bound**:
+
+```
+Cov ≥ (F_data + J_prior)⁻¹
+```
+
+Each prior relation here is a Gaussian in a linear combination of log
+parameters, g(x) = aᵀx ~ N(c, s²). Its log density is −(aᵀx − c)²/(2s²), whose
+second derivative is −a aᵀ/s², so its information is the rank-one matrix
+a aᵀ/s². `fisher.prior_fisher` adds up seven of these:
+
+```python
+relations = [  # ({parameter: coefficient in g}, scatter s)
+    ({"dnu": 1.0, "numax": -0.77}, dnu_scatter),
+    ({"b1": 1.0, "numax": -0.970}, 0.10),
+    ...
+]
+for coefficients, scatter in relations:
+    grad = ...                               # the vector a
+    info += torch.outer(grad, grad) / scatter**2
+```
+
+**What happened on the test stars.** ν_max is below the ordinary bound
+everywhere (4.2% vs 10% at 27 days) and slightly below the Bayesian bound
+(4.2% vs 5.3%). That bound used a *typical* simulated star, whose modes are
+5–6× its background; with modes 30× the background the Bayesian bound falls
+to 3.2%, below the network. So the flag is probably about mode strength, but
+that is a guess until each star's mode height is fitted. Δν is 7–15× above
+both bounds: there is room to improve, and nothing suspicious.
+
+### The test result in one paragraph
+
+On 42 test stars the network's Δν error is 6.5% at 27 days and 0.8% at 365
+over all chunks (3.9% and 0.7% on the chunks it answers), against 349% and
+3.2% for the default classical baseline. After calibration the 95% intervals
+hold 94–100% of the truths. It answers 73% of 27-day chunks and 97% of
+365-day ones. At 27 days, over all chunks, it is worse than the oracle
+"relation applied to the true ν_max" (5.5%), and its answered chunks are 9.4%
+catastrophic against a 5% target that was pooled over lengths.
+
+### TESS on a Kepler-trained network
+
+TESS sees different stars with a different camera, at a 2-minute cadence. The
+network learnt Kepler's 29.4-minute sampling, so `data_tess.bin_to_cadence`
+averages TESS points into 29.4-minute bins (time stamp = mean time of the
+points in the bin; bins less than half full are dropped). After that the
+usual detrend → Lomb–Scargle → features chain runs unchanged, and the spectrum
+has Kepler's Nyquist frequency and bin grid. Labels come from Hon et al. 2022
+(HD-TESS), measured from ≥ 6 months of TESS data. The run itself is pending:
+MAST stopped answering the night it was built.
+
+---
+
+## 17. What is still wrong, and what comes next
+
+Being able to list these is worth more in an interview than any single number.
+
+1. **Prior leakage is reduced, not gone.** Mass slope 0.21 at 27 days and
+   0.72 at 365 days with the wide prior. A direct test that the network reads
+   the comb (scramble the comb, watch Δν) is still to do, and an
+   autocorrelation input channel may help it read the comb at 27 days.
+2. **The ν_max bound violation** needs per-star mode heights to settle.
+3. **Small samples.** 42 test stars; the 1,500-star build is ready to resume.
+4. **The 27-day promise.** A per-length abstention threshold would keep the 5%
+   promise at 27 days by answering less there.
+5. **Weak baseline** (chapter 6): pySYD or a tuned autocorrelation would be fairer.
+6. **Unverified simulator relations** (the `VERIFY` comments). The relation
+   list in `prior_fisher` copies them, so it must change with them.
+7. **Catalog labels are not perfect.** About 0.4% in Δν and 1.4% in ν_max;
+   the 365-day errors are near that floor.
+8. **The test set has been used.** Any further change evaluated on it must be
+   reported as a second test run.
+
+---
+
+## 18. Glossary
 
 | Term | Meaning |
 |---|---|
@@ -1365,12 +1610,16 @@ Being able to list these is worth more in an interview than any single number.
 | Calibration | Stated uncertainties match actual error frequencies |
 | Channel | One feature map: the output of one kernel along the sequence |
 | Checkpoint | Saved weights and settings of a model |
+| Conformal prediction | Turning any model's scores into intervals with guaranteed coverage on exchangeable data |
 | Coverage | Share of cases where the truth falls inside the stated interval |
+| Cross-fitting | Calibrating each fold with the other folds, so its numbers are measured on unseen data |
 | Cramér–Rao bound | Lower limit on the standard deviation of any unbiased estimator |
 | Early stopping | Keeping the weights with the best validation loss |
 | Ensemble | Several models trained independently, combined |
+| Exchangeable | Any ordering of the data points is equally likely; what conformal prediction assumes |
 | Epistemic uncertainty | Uncertainty about the model itself; shows up as ensemble disagreement |
 | Fine-tuning | Continuing to train a pre-trained model on new data |
+| Van Trees bound | The Cramér–Rao bound with the prior's information added; the yardstick for estimators that use a prior |
 | Fisher information | How sharply the likelihood depends on a parameter |
 | Heteroscedastic | Noise level differs from sample to sample |
 | Kernel | The small set of weights a convolution slides along the input |
@@ -1379,7 +1628,10 @@ Being able to list these is worth more in an interview than any single number.
 | Lorentzian | 1/(1+x²): spectral shape of a damped oscillation |
 | Nyquist frequency | Highest frequency visible at a given sampling rate, 1/(2Δt) |
 | Overfitting | Memorising training data instead of learning the general rule |
+| PIT | Probability integral transform Φ(z); uniform when the stated uncertainty is honest |
 | Periodogram | Estimate of the power spectrum from a finite time series |
 | Receptive field | The part of the input that can influence one output value |
+| Prior leakage | The network's answer coming from its training prior rather than from the data |
+| Shrinkage | Estimates pulled toward the population average; slope below 1 against the truth |
 | Sim-to-real gap | Performance drop from simulated to real data |
 | Whittle likelihood | Likelihood of a periodogram given a model spectrum |

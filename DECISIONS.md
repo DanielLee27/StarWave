@@ -114,3 +114,65 @@ The rows below are Claude's calls.
 | F6 | Scroll position maps to observation length as T = 27·(365/27)^p | Equal scrolling gives an equal factor in frequency resolution |
 | F7 | Chart colours: slate for the classical method, two blues (dashed and solid) for the networks, with direct labels | Checked for colour-blind separation; blue keeps meaning "the network's claim" |
 | F8 | Rings pulse every 4 s; the caption says a real 60 μHz star takes 4.6 hours | Visible motion, stated honestly as sped up |
+
+## Phase 4 and the scale-up (overnight session, 2026-12-06)
+
+Daniel asked Claude to work through the next steps without questions and to
+list every decision for review in the morning. **Every row below is Claude's
+call and open to change.** The ones marked **REVIEW** matter most.
+
+### Branches and process
+
+| # | Decision | Reason |
+|---|---|---|
+| G1 | Local `main` fast-forwarded to `frontend-redesign` (all 8 plan tasks committed, 102 tests passing); **not pushed** | Closes the front-end work without publishing anything. Push with `git push origin main`, or undo with `git branch -f main origin/main`. **REVIEW** |
+| G2 | Phase 4 work is on a new branch `phase-4-calibration`, committed locally, not pushed | One branch per phase, as before |
+| G3 | The stray blank line at the top of `CLAUDE.md` is left uncommitted | The tool refused to discard it; it is harmless |
+| G4 | **Test stars not touched.** Phase 5 (the single test run) is left for Daniel | The thresholds below should be reviewed before the one-shot test run |
+
+### Calibration (`calibrate.py`, `scripts/calibrate_real.py`)
+
+| # | Decision | Reason |
+|---|---|---|
+| P1 | Calibration set = the validation stars | The only stars left that are not training or test. They were also used for early stopping (T4), so every validation number is cross-fitted (P3). **REVIEW** |
+| P2 | Split conformal on \|z\|, **one multiplier per level (68%, 95%), per target and per observation length** | Δν residuals have heavy tails (q68 ≈ 1.0 but q95 ≈ 2.4), so one rescaled σ cannot fix both levels; per-length so the coverage panel's promise holds at each length. Cost: the 365-day multiplier rests on 47 chunks. Alternative: pool lengths. **REVIEW** |
+| P3 | Honest validation numbers by **5-fold cross-fitting over stars**: each fold calibrated (and its abstention threshold chosen) using the other four | Avoids grading the calibration on the stars that set it. The saved calibration uses all validation stars |
+| P4 | Calibration saved as `calibration.json` **inside the checkpoint folder**; `load_predictor` applies it automatically. Lengths between 27 and 365 d interpolate the multiplier in ln T, outside are held flat | A calibration belongs to the weights it was fitted for. No file = old behaviour |
+| P5 | `dnu_rel_sigma` (and `numax_rel_sigma`) now report the **calibrated 68% half-width** | The abstention rule and the app's mass/radius draw both use it, so both inherit honest widths |
+| P6 | Abstention: answer only if calibrated σ(ln Δν) ≤ threshold; threshold = the **largest** for which ≤ 5% of answered validation chunks are > 10% off in Δν; one threshold for all lengths | 10% in Δν ≈ 40% in mass, a useless answer. "Largest" answers as often as the promise allows. Alternatives: a fixed precision target (σ ≤ 5%), per-length thresholds, or a target on mass error. **REVIEW** |
+| P7 | The "members disagree by > 3σ" and "ν_max outside 10–250 μHz" rules are kept but not tuned | Disagreement fires on 0 fine-tuned validation chunks (7 for the synthetic-only one); it costs nothing as an out-of-distribution guard |
+| P8 | Mass/radius Monte Carlo: ln ν_max and ln Δν drawn as a **correlated** Gaussian pair (ρ from validation residuals, 0.27), T_eff held at the catalog value | ρ > 0 shrinks the mass error (Var ln M = 9σ²ν + 16σ²Δν − 24ρσνσΔν). T_eff fixed because the comparison mass uses the same T_eff. Supersedes A2 for the evaluation; the app still draws independently. **REVIEW** |
+| P9 | Comparison mass/radius = scaling relations on the catalog ν_max, Δν, T_eff | Verified equal to Yu et al.'s `NoCorM`/`NoCorR` to ±0.4%; a fit to their table recovers ν_max,☉ = 3090.0 and Δν,☉ = 135.10. The solar references in `constants.py` are therefore **verified** |
+| P10 | Both ensembles calibrated. The app keeps the synthetic-only weights (T7 unchanged) but now shows calibrated bands and the chosen threshold (8.1%); the scene-2 footnote says so when calibrated | Scene 2's story still holds: the faint star is declined at 27 d (10.5% > 8.1%) and answered from 40 d |
+| P11 | `eval_real.py` (scene 3, `/api/results`) still reports the **raw** networks and the provisional rule | Its numbers are the uncalibrated comparison; calibrated numbers live in `outputs/phase4_*.json`. **REVIEW** whether scene 3 should show calibrated coverage |
+| P12 | Prior-leakage measures added to the Phase 4 report: slope of ln M(network) on ln M(catalog), and Δν error on "relation outliers" (catalog Δν > 12% from 0.26 ν_max^0.77) vs typical stars | Mass is exactly the information the ν_max–Δν relation leaves out, so the slope measures prior reliance directly |
+
+### Phase 5 and 6 (same night; Daniel asked for them to be finished too)
+
+**Pre-registered before any wide-prior or test result was seen (2026-12-06, ~03:30 local).**
+
+| # | Decision | Reason |
+|---|---|---|
+| E1 | **Final model rule.** Candidates: `checkpoints_finetuned` (6% Δν prior) and `checkpoints_wide_finetuned` (12% prior), both fine-tuned on the same 300-star training stars. Pick the one that **answers more often** on validation (cross-fitted, pooled over lengths) while its answered chunks stay ≤ 6% > 10% off in Δν. If the answer rates differ by < 3 percentage points, pick the one with the **higher mean mass slope** (less reliance on the prior) | Answering often while keeping the error promise is the project's goal; prior reliance is the tie-break because it is the known flaw. Fixed in advance so the test run cannot influence it |
+| E2 | The test split is evaluated **once**, with the chosen model, on `real_300` (42 test stars). `scripts/evaluate.py` refuses a second test run unless `--second-test-run`, and logs every test run in `outputs/phase5_TEST_RUN.json` | CLAUDE.md: run once on test. **REVIEW**: Daniel asked for this tonight; if he would have chosen differently, any later test run must be reported as a second run |
+| E3 | The 1,500-star scale-up is **deferred**: MAST slowed to ~25 s per request and then refused requests; only 310 of 1,500 stars were cached, almost all with ν_max < 40 μHz. A dataset built from those would be lopsided | Phase 5 on 300 stars is honest; a biased bigger sample is not. Resume with `STARPULSE_MAST_DIR=<folder outside OneDrive> python scripts/build_pilot_dataset.py --n-stars 1500 --name real_1500` (resumes from `data/raw`) |
+| E4 | Signature-figure error = **68.27th percentile of \|relative error\|** (1σ equivalent), with medians also reported | The CRB is a 1σ bound; a Gaussian's median \|error\| is only 0.67σ, so medians would flatter the network against the bound |
+| E5 | CRB in the figure = median over evaluated stars of the marginal CRB of a typical simulated star at each star's catalog ν_max and Δν | Per-star parameters other than ν_max, Δν are not known for real stars |
+| E6 | Bands on the network curve: 16–84% from resampling **stars** (300 draws) | Chunks of one star are not independent |
+| E7 | Baseline answers that are missing count as infinitely wrong in its error percentiles | Silent failures must not flatter the baseline (CLAUDE.md §8) |
+| E8 | TESS blind test labels: **Hon et al. 2022 (HD-TESS), VizieR J/AJ/164/135**, ν_max and Δν from ≥ 6 months of TESS. Column names read from VizieR | Published, bright stars (fair for one 27-day sector). Found by search, not invented |
+| E9 | TESS stars: one random star per log-ν_max bin (20 bins, seed 0); next candidate if no SPOC 2-minute data; nothing tuned on them | Random, not brightest-per-bin, so the test is not made easy |
+| E10 | TESS 2-minute light curves are **averaged onto Kepler's 29.4-minute cadence** before the usual detrend → Lomb–Scargle → features | Same Nyquist, bin grid and attenuation as the training data, with no network change |
+| E11 | The app gets `GET /api/star` (KIC or TIC → MAST → same processing → prediction, mass/radius, catalog values) and an "A real star" section. It says when a Kepler star is one of our train/val/test stars. Teff from the catalog, else 4800 K and the reply says so | The Phase 6 demo spec. Uses the app's weights (still synthetic-only, T7) |
+| E12 | `STARPULSE_MAST_DIR` environment variable chooses where FITS files are downloaded | 558 MB of FITS already sit in OneDrive; new downloads can go elsewhere |
+
+**Outcomes (recorded after the runs).**
+
+| # | Decision / outcome | Reason |
+|---|---|---|
+| E13 | Rule E1 applied on validation: both models answer 81.4% (cross-fitted), answered > 10% off 5.9% (6% prior) vs 5.7% (12% prior); difference < 3 points, so the tie-break decided: mean mass slope 0.40 vs **0.49 → `checkpoints_wide_finetuned` is the final model** (threshold 10.0%) | As pre-registered |
+| E14 | Test run done once (2026-12-06 08:34 UTC), logged in `outputs/phase5_TEST_RUN.json` | E2 |
+| E15 | Added the **Bayesian (van Trees) bound** (`fisher.prior_fisher`) to the signature figure, after the validation dry run showed the network below the ordinary CRB for ν_max | CLAUDE.md asks to investigate a CRB violation. The prior relations are linear in log parameters with Gaussian scatter, so their information is a sum of rank-one terms. Decided before the test run. **REVIEW** the relation list against `simulate.sample_prior` |
+| E16 | The remaining ν_max violation of the Bayesian bound is reported as **unresolved, likely mode strength** (typical simulated star: modes 5–6× background; at 30× the bound falls below the network) | Not proven without per-star fits; say so rather than explain it away |
+| E17 | The TESS run is left to finish later: MAST stopped answering overnight (searches hung > 150 s). `tess_blind.py` now times out a hung request after 90 s and moves to the next candidate | Never invent results; the command is in the README |
+| E18 | All download processes were stopped when MAST started refusing requests | Reduce load on a struggling public service |

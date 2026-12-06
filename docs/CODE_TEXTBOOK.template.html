@@ -74,8 +74,9 @@
 file, one by one. Written for someone who is strong in mathematics and still getting comfortable with code.</p>
 
 <div class="warn"><strong>Keep in mind while reading.</strong> Every result quoted here comes from 51
-<em>validation</em> stars. The 42 test stars have not been evaluated, the abstention thresholds are placeholders,
-and the classical baseline is an untuned default. Chapter 18 lists what is still wrong.</div>
+<em>validation</em> stars. The 42 test stars have not been evaluated, the abstention threshold and the conformal
+multipliers were chosen on those same validation stars (chapter 17), and the classical baseline is an untuned
+default. Chapter 19 lists what is still wrong.</div>
 
 <div class="note"><strong>How the code boxes work.</strong> Every code box is copied from the real file by the build
 script, and its caption gives the file and line numbers, so you can open the file next to this book. A line with
@@ -100,6 +101,7 @@ covered almost line by line; plotting code and bookkeeping are only summarised.<
   <li><a href="#predict">The ensemble and the answer</a></li>
   <li><a href="#finetune">Fine-tuning on real stars</a></li>
   <li><a href="#scaling">Mass and radius</a></li>
+  <li><a href="#calibrate">Calibration and abstention</a></li>
   <li><a href="#others">The other scripts, the app, the tests</a></li>
   <li><a href="#results">Reading the results</a></li>
   <li><a href="#glossary">Glossary</a></li>
@@ -137,6 +139,7 @@ and to decline when it cannot tell.</p>
 <tr><td>The answer</td><td><code>predict.py</code></td><td>Ensemble mean, error bar, abstention</td><td>Line by line</td></tr>
 <tr><td>Real-data training</td><td><code>real_dataset.py</code>, <code>finetune.py</code></td><td>Five networks adapted to real stars</td><td>Line by line</td></tr>
 <tr><td>Weighing the star</td><td><code>scaling.py</code></td><td>Mass and radius with error bars</td><td>Key lines</td></tr>
+<tr><td>Honest error bars</td><td><code>calibrate.py</code></td><td>Coverage, conformal multipliers, abstention threshold</td><td>Line by line</td></tr>
 </table></div>
 
 <p>The files in <code>scripts/</code> are the buttons you press: each one imports functions from
@@ -318,7 +321,7 @@ about what happens when you only have 27 days.</p>
 giants).</p>
 
 <h3>The catalog</h3>
-@@code src/starpulse/data_kepler.py 141-146 152-158
+@@code src/starpulse/data_kepler.py 144-149 155-161
 <ul>
   <li><strong>Caching.</strong> If the file is already on disk, read it; otherwise download and save it. Almost
   every slow step in the project follows this pattern.</li>
@@ -333,7 +336,7 @@ giants).</p>
 <h3>Choosing which stars to download</h3>
 <p>Most catalog stars sit near ν_max ≈ 30 μHz. A random sample would be nearly all of that kind. So the range 10 to
 250 μHz is cut into n bins of equal width in log ν_max, and one star is drawn from each.</p>
-@@code src/starpulse/data_kepler.py 191-193 201-208
+@@code src/starpulse/data_kepler.py 194-196 204-211
 <ul>
   <li><code>np.logspace</code> gives n + 1 bin edges with a constant <em>ratio</em> between neighbours.</li>
   <li><code>np.digitize(values, edges)</code> answers "which bin does each value fall in?".</li>
@@ -343,7 +346,7 @@ giants).</p>
 </ul>
 
 <h3>Downloading</h3>
-@@code src/starpulse/data_kepler.py 268-271 276-276 292-306
+@@code src/starpulse/data_kepler.py 271-274 279-279 295-309
 <ul>
   <li>Cache check first, as before.</li>
   <li><code>lk.search_lightcurve(...)</code> asks the archive what exists for this star.</li>
@@ -359,7 +362,7 @@ giants).</p>
 <h3>Detrending</h3>
 <p>Instrument drifts and star spots change the brightness slowly and by far more than the oscillations do. We
 estimate the slow trend with a Gaussian-weighted running mean two days wide and divide it out.</p>
-@@code src/starpulse/data_kepler.py 331-345
+@@code src/starpulse/data_kepler.py 334-348
 <p>This helper is a running mean that copes with gaps:</p>
 <ul>
   <li><code>slot</code> gives every measurement its position on a regular grid, one slot per cadence.</li>
@@ -369,7 +372,7 @@ estimate the slow trend with a Gaussian-weighted running mean two days wide and 
   mean of the points that actually exist. No data is invented in the gaps, and the kernel does not need to be
   normalised because the normalisation cancels in the division.</li>
 </ul>
-@@code src/starpulse/data_kepler.py 389-400
+@@code src/starpulse/data_kepler.py 392-403
 <ul>
   <li>The loop detrends each quarter on its own. <code>rows = quarter == quarter_id</code> is an array of True and
   False that selects one quarter.</li>
@@ -385,7 +388,7 @@ a sine wave of frequency f by H(f) = 1 − exp(−2π²σ²f²). With σ = 2 day
 2 μHz and the simulator's are not. That is one known ingredient of the sim-to-real gap.</div>
 
 <h3>Cutting chunks</h3>
-@@code src/starpulse/data_kepler.py 435-448
+@@code src/starpulse/data_kepler.py 438-451
 <ul>
   <li><code>total_span // obs_days</code> is integer division: how many complete pieces fit.</li>
   <li><code>rows = (time &gt;= t_low) &amp; (time &lt; t_high)</code> selects the points of piece i.
@@ -397,7 +400,7 @@ a sine wave of frequency f by H(f) = 1 − exp(−2π²σ²f²). With σ = 2 day
 inherits the catalog label of its star.</p>
 
 <h3>The power spectrum</h3>
-@@code src/starpulse/data_kepler.py 503-507 511-514 516-518
+@@code src/starpulse/data_kepler.py 506-510 514-517 519-521
 <ul>
   <li><code>natural_frequency_grid</code> returns df, 2df, 3df, … up to Nyquist with df = 1/T. It is the same grid
   the simulator uses, so a real and a simulated spectrum of the same length line up bin for bin.</li>
@@ -567,12 +570,13 @@ an <strong>exponential</strong> distribution. So each observed bin is the mean m
 more of them.</p>
 
 <h3>Drawing plausible stars</h3>
-@@code src/starpulse/simulate.py 167-170 176-176 199-201
+@@code src/starpulse/simulate.py 172-175 181-181 204-206
 <ul>
   <li><code>_log_uniform</code>: ν_max is drawn uniformly in its logarithm between 10 and 250 μHz, so each factor
   of two gets equal weight.</li>
-  <li>Δν follows the empirical relation 0.26 · ν_max<sup>0.77</sup>, multiplied by a log-normal factor with 6%
-  scatter (real stars of different mass sit slightly off the relation).</li>
+  <li>Δν follows the empirical relation 0.26 · ν_max<sup>0.77</sup>, multiplied by a log-normal factor with scatter
+  <code>dnu_scatter</code> (real stars of different mass sit slightly off the relation): 6% at first, 12% in the
+  final model, because real stars have heavier tails than 6% allows (see <code>calibrate.py</code> chapter).</li>
   <li>The envelope width follows another empirical relation; dividing a full width at half maximum by 2.355 gives a
   Gaussian σ.</li>
   <li>The mode height is set to 1 to 30 times the local background, so the training set contains everything from
@@ -627,7 +631,7 @@ them.</p>
 <h3>The bound</h3>
 <p>The <strong>Cramér–Rao bound</strong> says no unbiased estimator of θ<sub>i</sub> can have a standard deviation
 below √(F⁻¹)<sub>ii</sub>.</p>
-@@code src/starpulse/fisher.py 192-200 223-229
+@@code src/starpulse/fisher.py 192-200 261-271
 <ul>
   <li>The parameters have very different sizes, so the matrix is first rescaled to have ones on its diagonal,
   inverted, and scaled back. Mathematically nothing changes; it limits rounding error.</li>
@@ -650,6 +654,26 @@ bins are narrower than the modes are apart.</p>
 know nothing beforehand. A network trained on a prior can beat it by leaning on the prior. With one ensemble member
 the stated ν_max uncertainty at 27 days was seen at 0.69 times the bound. That is a red flag for prior leakage, not
 an achievement. The bound is also optimistic in its own way: the simulated comb is perfectly regular.</div>
+
+<h3>The Bayesian bound: adding what the prior knows</h3>
+<p>The fair yardstick for an estimator that knows the prior is the <strong>van Trees bound</strong>,
+(F<sub>data</sub> + J<sub>prior</sub>)⁻¹. Every relation in the simulator's prior has the form "a linear combination
+of log parameters is Gaussian with scatter s". The log density of such a relation is −(aᵀx − c)²/(2s²), and minus
+its second derivative is a aᵀ/s²: a rank-one matrix.</p>
+@@code src/starpulse/fisher.py 220-237
+<ul>
+  <li>Each entry is one relation: a dictionary of the coefficients a (parameter → coefficient) and its scatter s.
+  The first reads "ln Δν − 0.77 ln ν_max is Gaussian with scatter <code>dnu_scatter</code>".</li>
+  <li>ε is not in log space, and its relation uses log<sub>10</sub>Δν, so its coefficient on ln Δν is
+  0.63 / ln 10.</li>
+  <li><code>torch.outer(grad, grad)</code> is a aᵀ, the rank-one information of one relation; the matrix is the sum
+  over relations.</li>
+  <li>A parameter left out of <code>params</code> is treated as known, and its relation then informs the others.</li>
+</ul>
+@@code src/starpulse/fisher.py 262-265
+<p><code>crb(..., prior_dnu_scatter=0.12)</code> adds the prior's information before inverting. On the test stars
+the network beats the ordinary bound for ν_max everywhere and the Bayesian bound slightly. The Bayesian bound uses a
+typical simulated star; for stars with stronger modes it falls below the network. See <code>README.md</code>.</p>
 
 <!-- ====================================================================== -->
 <h2 id="nn">10. Neural networks and 1D CNNs from zero</h2>
@@ -926,13 +950,13 @@ spectrum twice and cannot memorise a training set.</p>
 the recipe that made it.</p>
 
 <h3>Reproducible randomness</h3>
-@@code src/starpulse/train.py 86-90
+@@code src/starpulse/train.py 87-91
 <p>A <strong>generator</strong> is a stream of random numbers that starts from a <strong>seed</strong>. The same seed
 gives the same stream, so a run can be repeated exactly. PyTorch needs one generator per device: star parameters
 are drawn on the CPU and the noise on the GPU.</p>
 
 <h3>Making one batch</h3>
-@@code src/starpulse/train.py 106-119
+@@code src/starpulse/train.py 108-121
 <ul>
   <li><code>sample_prior(n, cpu_generator)</code> draws n random stars (chapter 8).</li>
   <li>The dictionary comprehension moves every parameter to the GPU as 32-bit numbers.</li>
@@ -945,7 +969,7 @@ are drawn on the CPU and the noise on the GPU.</p>
 </ul>
 
 <h3>The learning-rate schedule</h3>
-@@code src/starpulse/train.py 147-150
+@@code src/starpulse/train.py 152-155
 <ul>
   <li><strong>Warm-up:</strong> for the first 200 steps the learning rate rises linearly from nearly 0. The
   variance outputs are random at the start, and large steps then could wreck the network.</li>
@@ -954,7 +978,7 @@ are drawn on the CPU and the noise on the GPU.</p>
 </ul>
 
 <h3>One gradient step</h3>
-@@code src/starpulse/train.py 184-190
+@@code src/starpulse/train.py 189-195
 <p>These seven lines are the heart of all neural-network training.</p>
 <ol>
   <li><code>model(batch.features, batch.obs_feature)</code>: the <strong>forward pass</strong>.</li>
@@ -970,14 +994,14 @@ are drawn on the CPU and the noise on the GPU.</p>
 </ol>
 
 <h3>Training one network</h3>
-@@code src/starpulse/train.py 247-252
+@@code src/starpulse/train.py 253-258
 <ul>
   <li><code>torch.manual_seed(seed)</code> fixes the random initial weights.</li>
   <li><code>StarPulseNet(model_config).to(device)</code> creates the network and moves it to the GPU.</li>
   <li><code>torch.optim.AdamW(model.parameters(), ...)</code> creates the optimiser and hands it the list of
   weights it is allowed to change.</li>
 </ul>
-@@code src/starpulse/train.py 266-276
+@@code src/starpulse/train.py 272-283
 <ul>
   <li>The two lines at the top set this step's learning rate from the schedule.</li>
   <li><code>torch.randint(...)</code> picks one of the five observation lengths at random; every batch has a single
@@ -991,7 +1015,7 @@ Because the set is fixed, its loss can be compared between steps and between ens
 modes; this network has none, but it is a habit worth keeping.</p>
 
 <h3>Saving</h3>
-@@code src/starpulse/train.py 202-216
+@@code src/starpulse/train.py 207-221
 <p>A <strong>checkpoint</strong> is a dictionary written to disk. <code>model.state_dict()</code> is all the weights
 by name. Next to them go the model settings, the training settings and the feature grid, so the network can be
 rebuilt and fed correctly later without guessing.</p>
@@ -1109,7 +1133,7 @@ more often. So each pick first chooses a <em>length</em> at random (<code>rng.in
 random position in the list), then a random chunk of that length. Every length gets equal weight.</p>
 
 <h3>Starting from the pre-trained weights</h3>
-@@code src/starpulse/finetune.py 116-129
+@@code src/starpulse/finetune.py 116-131
 <ul>
   <li>The first block is the same as <code>load_member</code>, except that it ends with
   <code>model.train()</code>.</li>
@@ -1118,13 +1142,13 @@ random position in the list), then a random chunk of that length. Every length g
   <li>The warm-up and cosine schedule is reused by building a <code>TrainConfig</code> with the fine-tuning
   numbers.</li>
 </ul>
-@@code src/starpulse/finetune.py 137-140
+@@code src/starpulse/finetune.py 139-142
 <p>Before any training, measure the loss on the real validation stars and remember the current weights as "best so
 far". <code>copy.deepcopy</code> makes an independent copy; without it, <code>best_state</code> would keep pointing
 at the live weights and change as they change.</p>
 
 <h3>One fine-tuning step</h3>
-@@code src/starpulse/finetune.py 149-171
+@@code src/starpulse/finetune.py 151-174
 <ul>
   <li><strong>Real half.</strong> 64 row numbers from the fair sampler. <code>train_chunks.features[rows]</code>
   picks those rows: indexing a tensor with a list of row numbers.</li>
@@ -1137,10 +1161,10 @@ real stars are easy to memorise, and a network trained only on them would also s
 The simulated half keeps reminding it.</div>
 
 <h3>Early stopping</h3>
-@@code src/starpulse/finetune.py 173-181
+@@code src/starpulse/finetune.py 176-184
 <p>Every 100 steps: measure the loss on the validation stars, and if it is the lowest so far, remember these
 weights. At the end, the remembered weights are saved, not the last ones.</p>
-@@code src/starpulse/finetune.py 190-200
+@@code src/starpulse/finetune.py 193-203
 <p>The fine-tuned network is saved in the same format as the original, with an extra <code>"finetune"</code> entry
 recording what was done, and into a <em>different folder</em>. The originals stay untouched, so both versions can be
 evaluated and the difference between them measured.</p>
@@ -1168,7 +1192,83 @@ scattered around <code>teff</code> with spread <code>teff_err</code>. <code>summ
 the 16th and 84th percentiles. This handles the skewness of steep power laws with no approximation.</p>
 
 <!-- ====================================================================== -->
-<h2 id="others">17. The other scripts, the app and the tests</h2>
+<h2 id="calibrate">17. Calibration and abstention (<code>calibrate.py</code>)</h2>
+
+<p>Everything here works on the standardised residual of a chunk, z = (ln truth − ln prediction) / σ. If σ is
+honest, z is a standard normal. The study guide (chapter 15) has the reasoning; this chapter has the lines.</p>
+
+@@code src/starpulse/calibrate.py 39-46
+<ul>
+  <li><code>norm.ppf(0.5 + level / 2)</code> is the Gaussian z that leaves (1 − level)/2 in each tail: 0.994 for
+  68%, 1.960 for 95%. <code>coverage</code> is the share of |z| inside it.</li>
+  <li><code>pit</code> is Φ(z). Its histogram is flat when σ is honest.</li>
+</ul>
+
+<h3>The conformal multiplier</h3>
+@@code src/starpulse/calibrate.py 57-59
+<ul>
+  <li>Sort the calibration scores |z|.</li>
+  <li><code>rank = ceil((n + 1) · level)</code>: the +1 is the new chunk itself. Among n + 1 exchangeable scores
+  the new one is equally likely to be at any rank, so it is at or below this rank with probability ≥ level.</li>
+  <li><code>scores[rank - 1]</code>: Python counts from 0, ranks from 1.</li>
+  <li>If the rank is past the end, n is too small to promise <code>level</code>; the honest multiplier is
+  infinite.</li>
+</ul>
+@@code src/starpulse/calibrate.py 68-75
+<p>One multiplier per observation length, per target (column 0 is ν_max, column 1 is Δν) and per level. The keys
+are strings because the table is saved as JSON. A dict comprehension inside a dict comprehension: the outer one
+runs over targets, the inner over levels.</p>
+@@code src/starpulse/calibrate.py 80-82
+<p>For an observation length between two fitted ones (the app's slider is continuous), interpolate linearly in
+ln T. <code>np.interp</code> holds the end values outside the range, so 20 days uses the 27-day multiplier.</p>
+
+<h3>Cross-fitting</h3>
+@@code src/starpulse/calibrate.py 87-89
+<p>Every star gets a fold number 0 to 4 (<code>permutation(n) % 5</code> deals the shuffled stars out like cards),
+and each chunk inherits its star's fold. Same idea as splitting by star.</p>
+@@code src/starpulse/calibrate.py 96-103
+<p>For each fold: fit on the other folds (<code>~held_out</code> is "not held out"), then give each held-out row
+its multiplier. So no chunk is graded with a multiplier its own star helped set. The test
+<code>test_cross_fitting_never_uses_own_fold</code> checks exactly this.</p>
+
+<h3>The abstention threshold</h3>
+@@code src/starpulse/calibrate.py 113-116
+<ul>
+  <li><code>order</code>: chunks from most sure (small σ) to least sure.</li>
+  <li><code>np.cumsum(is_bad[order])</code>: number of bad chunks among the first k, for every k.
+  Divided by k it is the bad rate if we answered only those k.</li>
+  <li><code>ok</code>: every k that keeps the promise; <code>ok[-1]</code> is the largest, so we answer as often
+  as possible.</li>
+  <li>The returned threshold is the σ of that last answered chunk. 0.0 means "always abstain".</li>
+</ul>
+
+<h3>Where it is used</h3>
+@@code src/starpulse/predict.py 206-214
+<p>In <code>summarise_one</code>: with a calibration file the multipliers replace 1 and 1.96, and the reported
+<code>dnu_rel_sigma</code> is the calibrated 68% half-width, which is what the abstention rule and the app's mass
+calculation use. Without the file nothing changes. <code>load_predictor</code> reads
+<code>calibration.json</code> from the checkpoint folder, so a calibration always belongs to the weights it was
+fitted for.</p>
+<h3>TESS light curves on Kepler's clock</h3>
+@@code src/starpulse/data_tess.py 75-80
+<p><code>index</code> is the bin number of every 2-minute point (29.4-minute bins). <code>np.bincount(index,
+weights=x)</code> sums x within each bin in one call; dividing by the count gives the mean. A bin less than half full
+is mostly gap and is dropped. The mean time of the points becomes the bin's time stamp, which is right even when a
+gap cuts the bin. After this the TESS light curve goes through the same detrend and Lomb–Scargle code as Kepler.</p>
+
+<h3>The final evaluation</h3>
+<p><code>scripts/evaluate.py</code> draws the signature figure: for each observation length the 68.27th
+percentile of |relative error| (a Gaussian's 1σ, so it can sit next to a 1σ bound), with a band from resampling
+<em>stars</em>; the baseline, the "relation only" oracle and both bounds; and the calibrated coverage. Run with
+<code>--split test --final</code> it evaluates the test stars once and records that in
+<code>outputs/phase5_TEST_RUN.json</code>; a second run must say <code>--second-test-run</code>.</p>
+
+<p><code>scripts/calibrate_real.py</code> runs all of this on validation stars, adds the mass/radius comparison
+and the prior-leakage measures (mass slope, error on stars far from the ν_max–Δν relation), and writes
+<code>outputs/phase4_&lt;checkpoints&gt;.json</code> and <code>.png</code>.</p>
+
+<!-- ====================================================================== -->
+<h2 id="others">18. The other scripts, the app and the tests</h2>
 
 <p>These files contain no new ideas. Each calls the functions above in order and writes results. Know what each is
 for; you do not need them line by line.</p>
@@ -1311,7 +1411,7 @@ knowing:</p>
 </ul>
 
 <!-- ====================================================================== -->
-<h2 id="results">18. Reading the results</h2>
+<h2 id="results">19. Reading the results</h2>
 
 <h3>The measures</h3>
 <dl>
@@ -1323,7 +1423,7 @@ target means overconfident.</dd>
 <dt>Abstention rate</dt><dd>How often the network declines.</dd>
 </dl>
 
-<h3>The 300-star run, validation stars only</h3>
+<h3>The 300-star run, validation stars only (Phase 3, before calibration)</h3>
 <p>293 stars were processed: 200 train, 51 validation, 42 test, 7,334 chunks in all. The table is for Δν on the 51
 validation stars (1,301 chunks).</p>
 <div class="scroll"><table>
@@ -1352,22 +1452,39 @@ validation stars (1,301 chunks).</p>
   proof, that it reads the comb.</li>
 </ul>
 
+<h3>The final result: 42 test stars, evaluated once</h3>
+<p>Final model: the 12%-prior ensemble, fine-tuned and conformally calibrated (chosen on validation by a rule
+written down beforehand). Error here is the 1σ-equivalent (68th percentile of |error|) in Δν.</p>
+<div class="scroll"><table>
+<tr><th>Days</th><th>Baseline</th><th>Network, all chunks</th><th>Network, answered</th><th>Relation-only oracle</th><th>Answers</th><th>68% / 95% coverage</th></tr>
+<tr><td>27</td><td>349%</td><td>6.5%</td><td>3.9%</td><td>5.5%</td><td>73%</td><td>68% / 95%</td></tr>
+<tr><td>54</td><td>302%</td><td>3.6%</td><td>2.0%</td><td>5.5%</td><td>80%</td><td>75% / 94%</td></tr>
+<tr><td>80</td><td>104%</td><td>2.2%</td><td>1.8%</td><td>4.6%</td><td>93%</td><td>67% / 98%</td></tr>
+<tr><td>180</td><td>12.5%</td><td>1.0%</td><td>1.0%</td><td>4.3%</td><td>97%</td><td>79% / 96%</td></tr>
+<tr><td>365</td><td>3.2%</td><td>0.8%</td><td>0.7%</td><td>4.0%</td><td>97%</td><td>72% / 100%</td></tr>
+</table></div>
+<img src="../outputs/phase5_test_real_300_checkpoints_wide_finetuned.png" alt="Signature figure on the test stars">
+<ul>
+  <li><strong>Calibration holds on unseen stars</strong>: the 95% intervals now hold 94–100% of the truths.</li>
+  <li><strong>At 27 days, over all chunks, the network loses to the oracle</strong> (the relation applied to the
+  true ν_max), and its answered chunks are 9.4% catastrophic against a 5% target pooled over lengths.</li>
+  <li><strong>ν_max beats the ordinary Cramér–Rao bound</strong>, as an estimator with a prior can, and slightly
+  beats the Bayesian bound computed for a typical star: unresolved.</li>
+</ul>
+
 <h3>What is still wrong</h3>
 <ul>
-  <li><strong>Slightly optimistic numbers.</strong> Early stopping chose its step on the same validation stars the
-  table uses. The clean numbers come from the test stars, once.</li>
-  <li><strong>Weak baseline</strong> (chapter 7). The size of the gap at short lengths is not yet a fair
-  number.</li>
-  <li><strong>Prior leakage</strong> (chapters 8 and 9) has been seen and not yet investigated directly.</li>
+  <li><strong>Small samples</strong>: 42 test stars; chunks of one star are not independent.</li>
+  <li><strong>Weak baseline</strong> (chapter 7). The size of the gap at short lengths is not a fair number.</li>
+  <li><strong>Prior leakage reduced, not gone</strong>: mass slope 0.72 at 365 days with the wider prior.</li>
   <li><strong>Label floor.</strong> The catalog's own uncertainty is about 0.4% for Δν and 1.3% for ν_max, so
   nothing better can be claimed at 365 days.</li>
-  <li><strong>Small sample.</strong> 51 stars, and chunks of one star are not independent.</li>
-  <li><strong>Unverified simulator relations</strong> and <strong>placeholder abstention thresholds</strong>.</li>
+  <li><strong>Unverified simulator relations</strong>, and the TESS blind test is still to run.</li>
 </ul>
 <p>Being able to list these, and say why each matters, is worth more in an interview than any single number.</p>
 
 <!-- ====================================================================== -->
-<h2 id="glossary">19. Glossary</h2>
+<h2 id="glossary">20. Glossary</h2>
 <dl>
 <dt>Abstention</dt><dd>Declining to give an answer when the data cannot support one.</dd>
 <dt>Aleatoric / epistemic uncertainty</dt><dd>Uncertainty from noisy data / from the model's own lack of knowledge.</dd>
@@ -1406,7 +1523,7 @@ validation stars (1,301 chunks).</p>
 </dl>
 
 <!-- ====================================================================== -->
-<h2 id="check">20. Self-check questions</h2>
+<h2 id="check">21. Self-check questions</h2>
 <p>Try to answer aloud before opening each one.</p>
 
 <details><summary>Why is 27 days so much harder than 365?</summary>
