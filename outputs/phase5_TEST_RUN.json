@@ -1,0 +1,11 @@
+{
+  "runs": [
+    {
+      "utc": "2026-12-06T08:34:10+00:00",
+      "dataset": "real_300",
+      "checkpoints": "checkpoints_wide_finetuned",
+      "second_run": false,
+      "report": "outputs/phase5_test_real_300_checkpoints_wide_finetuned.json"
+    }
+  ]
+}

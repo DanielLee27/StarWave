@@ -19,6 +19,7 @@ below were printed from the real table (astroquery 0.4.12), not guessed.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import numpy as np
@@ -39,7 +40,9 @@ from .constants import (
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = PROJECT_ROOT / "data"
 CATALOG_DIR = DATA_DIR / "catalog"
-MAST_DIR = DATA_DIR / "mast"  # FITS files exactly as downloaded by lightkurve
+# FITS files exactly as downloaded by lightkurve. Set STARPULSE_MAST_DIR to keep
+# these large files elsewhere (e.g. outside a synced OneDrive folder).
+MAST_DIR = Path(os.environ.get("STARPULSE_MAST_DIR", DATA_DIR / "mast"))
 RAW_DIR = DATA_DIR / "raw"  # one small .npz per star: stitched light curve
 PROCESSED_DIR = DATA_DIR / "processed"  # power spectra of the chunks
 

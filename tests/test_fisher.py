@@ -175,3 +175,27 @@ def test_brighter_modes_give_tighter_bound(star):
     faint = dict(star)
     faint["env_height"] = star["env_height"] * 0.2
     assert fisher.crb(faint, 80.0)["dnu"] > fisher.crb(star, 80.0)["dnu"]
+
+
+def test_prior_information_only_tightens_the_bound():
+    from starpulse.fisher import crb, prior_fisher, typical_star
+
+    info = prior_fisher()
+    assert torch.allclose(info, info.T)
+    assert torch.linalg.eigvalsh(info).min() > -1e-9  # positive semi-definite
+    assert torch.linalg.matrix_rank(info) == 7  # seven relations, nu_max etc. uninformed
+    star = typical_star(40.0)
+    plain, informed = crb(star, 27.0), crb(star, 27.0, prior_dnu_scatter=0.06)
+    assert all(informed[name] <= plain[name] * (1 + 1e-9) for name in plain)
+    assert informed["numax"] < 0.8 * plain["numax"]  # the background relations inform nu_max
+
+
+def test_prior_dnu_bound_tends_to_the_prior_scatter_without_data():
+    # With almost no data, dnu given a well-measured nu_max is known to the prior scatter.
+    from starpulse.fisher import prior_fisher
+
+    # eps free: its relation to dnu then informs eps, not dnu (a known eps WOULD inform dnu).
+    info = prior_fisher(params=("numax", "dnu", "eps"), dnu_scatter=0.06)
+    info[0, 0] += 1e12  # nu_max known exactly
+    sigma_dnu = torch.linalg.inv(info)[1, 1].sqrt()
+    assert abs(float(sigma_dnu) - 0.06) < 1e-6

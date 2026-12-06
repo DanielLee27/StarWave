@@ -200,12 +200,50 @@ def invert_fisher(fisher: torch.Tensor) -> torch.Tensor:
     return inverse_rescaled * scale[:, None] * scale[None, :]
 
 
+def prior_fisher(params: Sequence[str] = PARAM_NAMES, dnu_scatter: float = 0.06) -> torch.Tensor:
+    """Fisher information [n, n] that the SIMULATOR'S PRIOR adds, in log parameters.
+
+    Each relation in simulate.sample_prior has the form
+        g(x) = (linear combination of ln parameters) ~ Normal(const, s^2),
+    e.g. ln b1 - 0.970 ln numax ~ N(c, 0.10^2). A Gaussian in g contributes
+    (grad g)(grad g)^T / s^2, and grad g is a constant vector here, so the
+    prior information is a sum of rank-one matrices. nu_max, linewidth, white
+    noise and the mode-height ratio are log-uniform: no information.
+
+    Adding this to the data's Fisher matrix gives the Bayesian (van Trees)
+    bound: the best precision for an estimator that also knows the prior, as
+    a trained network does. A network may beat the ordinary CRB by using the
+    prior; it should not beat this one. Approximation: the data information is
+    taken at one typical star instead of averaged over the prior.
+    """
+    ln10 = math.log(10.0)
+    relations = [  # ({parameter: coefficient in g}, scatter s)
+        ({"dnu": 1.0, "numax": -0.77}, dnu_scatter),
+        ({"eps": 1.0, "dnu": -0.63 / ln10}, 0.05),  # eps is linear; d log10(dnu)/d ln(dnu) = 1/ln10
+        ({"env_width": 1.0, "numax": -0.88}, 0.10),
+        ({"b1": 1.0, "numax": -0.970}, 0.10),
+        ({"b2": 1.0, "numax": -0.992}, 0.10),
+        ({"a1": 1.0, "numax": 2 * 0.609, "b1": 1.0}, 0.30),  # a1 ~ amp^2 / b1, amp ~ numax^-0.609
+        ({"a2": 1.0, "numax": 2 * 0.609, "b2": 1.0}, 0.30),
+    ]
+    index = {name: i for i, name in enumerate(params)}
+    info = torch.zeros(len(params), len(params), dtype=torch.float64)
+    for coefficients, scatter in relations:
+        grad = torch.zeros(len(params), dtype=torch.float64)
+        for name, value in coefficients.items():
+            if name in index:  # a parameter held fixed carries no uncertainty to inform
+                grad[index[name]] = value
+        info += torch.outer(grad, grad) / scatter**2
+    return info
+
+
 def crb(
     theta: Mapping[str, object],
     obs_days: float,
     params: Sequence[str] = PARAM_NAMES,
     log_params: bool = True,
     nyquist: float = KEPLER_LC_NYQUIST,
+    prior_dnu_scatter: float | None = None,
 ) -> dict[str, float]:
     """Cramer-Rao bound per parameter: sqrt of the diagonal of F^-1.
 
@@ -221,6 +259,10 @@ def crb(
     singular (see `invert_fisher`, which warns when that happens).
     """
     fisher = fisher_matrix(theta, obs_days, params, log_params, nyquist)
+    if prior_dnu_scatter is not None:  # Bayesian (van Trees) bound: add the prior's information
+        if not log_params:
+            raise ValueError("the prior information is written in log parameters")
+        fisher = fisher + prior_fisher(params, prior_dnu_scatter)
     covariance = invert_fisher(fisher)
     bounds = {}
     for i, name in enumerate(params):

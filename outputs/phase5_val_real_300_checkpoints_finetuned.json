@@ -1,0 +1,297 @@
+{
+  "dataset": "real_300",
+  "split": "val",
+  "checkpoints": "checkpoints_finetuned",
+  "n_stars": 51,
+  "n_chunks": 1301,
+  "calibration_fitted_on": "real_300 validation stars (51 stars, 1301 chunks)",
+  "abstain_dnu_rel_sigma": 0.08038870287488109,
+  "error_measure": "68.27th percentile of |relative error| (1-sigma equivalent); medians also given",
+  "crb_note": "median over stars of the marginal CRB of a typical simulated star at the star's catalog numax and dnu",
+  "bayes_note": "van Trees bound: data Fisher matrix + simulator prior information (dnu scatter 0.06)",
+  "below_crb_explained_by_prior_if_not_red": [
+    "numax 27 d: network_1sigma 0.0396 < CRB 0.0880",
+    "numax 27 d: network_1sigma_answered 0.0314 < CRB 0.0880",
+    "numax 54 d: network_1sigma 0.0278 < CRB 0.0592",
+    "numax 54 d: network_1sigma_answered 0.0260 < CRB 0.0592",
+    "numax 80 d: network_1sigma 0.0246 < CRB 0.0481",
+    "numax 80 d: network_1sigma_answered 0.0242 < CRB 0.0481",
+    "numax 180 d: network_1sigma 0.0216 < CRB 0.0316",
+    "numax 180 d: network_1sigma_answered 0.0214 < CRB 0.0316",
+    "numax 365 d: network_1sigma 0.0178 < CRB 0.0222",
+    "numax 365 d: network_1sigma_answered 0.0172 < CRB 0.0222"
+  ],
+  "red_flags_below_bayes_bound": [
+    "numax 27 d: network_1sigma 0.0396 < Bayesian bound 0.0441",
+    "numax 27 d: network_1sigma_answered 0.0314 < Bayesian bound 0.0441",
+    "numax 54 d: network_1sigma 0.0278 < Bayesian bound 0.0350",
+    "numax 54 d: network_1sigma_answered 0.0260 < Bayesian bound 0.0350",
+    "numax 80 d: network_1sigma 0.0246 < Bayesian bound 0.0308",
+    "numax 80 d: network_1sigma_answered 0.0242 < Bayesian bound 0.0308",
+    "numax 180 d: network_1sigma 0.0216 < Bayesian bound 0.0229",
+    "numax 180 d: network_1sigma_answered 0.0214 < Bayesian bound 0.0229",
+    "numax 365 d: network_1sigma_answered 0.0172 < Bayesian bound 0.0178"
+  ],
+  "by_obs_length": [
+    {
+      "obs_days": 27,
+      "chunks": 656,
+      "stars": 51,
+      "answer_rate": 0.7210365853658537,
+      "crb": {
+        "numax": 0.08796041240766986,
+        "dnu": 0.004304990792314452
+      },
+      "bayes_bound": {
+        "numax": 0.04414879822587391,
+        "dnu": 0.0030349087932994216
+      },
+      "numax": {
+        "network_1sigma": 0.039599070721851704,
+        "network_1sigma_band": [
+          0.035344479717676396,
+          0.04327911840675864
+        ],
+        "network_1sigma_answered": 0.03139997821361931,
+        "network_median": 0.022520046759744727,
+        "network_median_answered": 0.019240717074377134,
+        "baseline_1sigma": 3.3422150158547432,
+        "baseline_median": 0.6722512445819241,
+        "bad_rate_network": 0.08841463414634146,
+        "bad_rate_network_answered": 0.021141649048625793,
+        "bad_rate_baseline": 0.6509146341463414,
+        "coverage68": 0.6814024390243902,
+        "coverage95": 0.9512195121951219,
+        "coverage68_answered": 0.6913319238900634
+      },
+      "dnu": {
+        "network_1sigma": 0.050060125261188144,
+        "network_1sigma_band": [
+          0.04261292337570605,
+          0.0627185588584679
+        ],
+        "network_1sigma_answered": 0.02844814222018358,
+        "network_median": 0.024049130259108487,
+        "network_median_answered": 0.018953976629860092,
+        "baseline_1sigma": 2.3442681231830242,
+        "baseline_median": 0.666436131997345,
+        "bad_rate_network": 0.15701219512195122,
+        "bad_rate_network_answered": 0.05708245243128964,
+        "bad_rate_baseline": 0.711890243902439,
+        "coverage68": 0.6798780487804879,
+        "coverage95": 0.9527439024390244,
+        "coverage68_answered": 0.6955602536997886,
+        "relation_only_1sigma": 0.0675215908705209
+      },
+      "mass_median_err_answered": 0.08161630452646285
+    },
+    {
+      "obs_days": 54,
+      "chunks": 301,
+      "stars": 51,
+      "answer_rate": 0.8538205980066446,
+      "crb": {
+        "numax": 0.05919198489788978,
+        "dnu": 0.002763144732955691
+      },
+      "bayes_bound": {
+        "numax": 0.03499904822570154,
+        "dnu": 0.002364474737351614
+      },
+      "numax": {
+        "network_1sigma": 0.027807122449000365,
+        "network_1sigma_band": [
+          0.0257971424631421,
+          0.03024585358764243
+        ],
+        "network_1sigma_answered": 0.02599250576765572,
+        "network_median": 0.0176851357056359,
+        "network_median_answered": 0.017140292896710374,
+        "baseline_1sigma": 2.82775016049216,
+        "baseline_median": 0.081437855402112,
+        "bad_rate_network": 0.04318936877076412,
+        "bad_rate_network_answered": 0.01556420233463035,
+        "bad_rate_baseline": 0.47840531561461797,
+        "coverage68": 0.6810631229235881,
+        "coverage95": 0.9501661129568106,
+        "coverage68_answered": 0.6731517509727627
+      },
+      "dnu": {
+        "network_1sigma": 0.02948249481132866,
+        "network_1sigma_band": [
+          0.02452705822207546,
+          0.03614180182984596
+        ],
+        "network_1sigma_answered": 0.02186817752122547,
+        "network_median": 0.014201732832895608,
+        "network_median_answered": 0.011716102630497383,
+        "baseline_1sigma": 2.0247277478399264,
+        "baseline_median": 0.178419636401984,
+        "bad_rate_network": 0.09302325581395349,
+        "bad_rate_network_answered": 0.0311284046692607,
+        "bad_rate_baseline": 0.5448504983388704,
+        "coverage68": 0.6843853820598007,
+        "coverage95": 0.9534883720930233,
+        "coverage68_answered": 0.7120622568093385,
+        "relation_only_1sigma": 0.0675215908705209
+      },
+      "mass_median_err_answered": 0.05968004318845477
+    },
+    {
+      "obs_days": 80,
+      "chunks": 199,
+      "stars": 51,
+      "answer_rate": 0.949748743718593,
+      "crb": {
+        "numax": 0.04810223029888264,
+        "dnu": 0.0021441946945153453
+      },
+      "bayes_bound": {
+        "numax": 0.030844481925811684,
+        "dnu": 0.0019412848271802455
+      },
+      "numax": {
+        "network_1sigma": 0.024553577695691834,
+        "network_1sigma_band": [
+          0.021140634578297582,
+          0.027660759429723347
+        ],
+        "network_1sigma_answered": 0.024199389016608102,
+        "network_median": 0.01599692335319458,
+        "network_median_answered": 0.015620047438791307,
+        "baseline_1sigma": 0.6972207661957605,
+        "baseline_median": 0.058767546990245,
+        "bad_rate_network": 0.035175879396984924,
+        "bad_rate_network_answered": 0.031746031746031744,
+        "bad_rate_baseline": 0.4271356783919598,
+        "coverage68": 0.6834170854271356,
+        "coverage95": 0.9547738693467337,
+        "coverage68_answered": 0.6772486772486772
+      },
+      "dnu": {
+        "network_1sigma": 0.02160683824665351,
+        "network_1sigma_band": [
+          0.0188387042227819,
+          0.025221907525025254
+        ],
+        "network_1sigma_answered": 0.019721460050815744,
+        "network_median": 0.01112951925577188,
+        "network_median_answered": 0.009360040294943528,
+        "baseline_1sigma": 0.6346601259084967,
+        "baseline_median": 0.0833208804020322,
+        "bad_rate_network": 0.08542713567839195,
+        "bad_rate_network_answered": 0.0582010582010582,
+        "bad_rate_baseline": 0.49246231155778897,
+        "coverage68": 0.6834170854271356,
+        "coverage95": 0.949748743718593,
+        "coverage68_answered": 0.6984126984126984,
+        "relation_only_1sigma": 0.0675215908705209
+      },
+      "mass_median_err_answered": 0.049921843956503786
+    },
+    {
+      "obs_days": 180,
+      "chunks": 98,
+      "stars": 51,
+      "answer_rate": 0.9897959183673469,
+      "crb": {
+        "numax": 0.03162006183207759,
+        "dnu": 0.0014217153048160843
+      },
+      "bayes_bound": {
+        "numax": 0.02285035098891832,
+        "dnu": 0.0013574831616790374
+      },
+      "numax": {
+        "network_1sigma": 0.0215962064675487,
+        "network_1sigma_band": [
+          0.018963237095246596,
+          0.023791445579180864
+        ],
+        "network_1sigma_answered": 0.021426881245595556,
+        "network_median": 0.01453182961603916,
+        "network_median_answered": 0.014244977737897346,
+        "baseline_1sigma": 0.09488948124999158,
+        "baseline_median": 0.028462854408445648,
+        "bad_rate_network": 0.030612244897959183,
+        "bad_rate_network_answered": 0.020618556701030927,
+        "bad_rate_baseline": 0.29591836734693877,
+        "coverage68": 0.6836734693877551,
+        "coverage95": 0.9591836734693877,
+        "coverage68_answered": 0.6907216494845361
+      },
+      "dnu": {
+        "network_1sigma": 0.010521024829626012,
+        "network_1sigma_band": [
+          0.008351390115013563,
+          0.011731205486173568
+        ],
+        "network_1sigma_answered": 0.010240649353385102,
+        "network_median": 0.0067251173672012166,
+        "network_median_answered": 0.006721539336669857,
+        "baseline_1sigma": 0.08315790016832478,
+        "baseline_median": 0.0189405889851917,
+        "bad_rate_network": 0.061224489795918366,
+        "bad_rate_network_answered": 0.05154639175257732,
+        "bad_rate_baseline": 0.3163265306122449,
+        "coverage68": 0.6938775510204082,
+        "coverage95": 0.9693877551020408,
+        "coverage68_answered": 0.7010309278350515,
+        "relation_only_1sigma": 0.0563434834870407
+      },
+      "mass_median_err_answered": 0.04931349081214864
+    },
+    {
+      "obs_days": 365,
+      "chunks": 47,
+      "stars": 47,
+      "answer_rate": 0.9787234042553191,
+      "crb": {
+        "numax": 0.02220504255515266,
+        "dnu": 0.0009978650512178992
+      },
+      "bayes_bound": {
+        "numax": 0.017772786518438527,
+        "dnu": 0.0009747127221522352
+      },
+      "numax": {
+        "network_1sigma": 0.017792303453730472,
+        "network_1sigma_band": [
+          0.016754078077041656,
+          0.023741658734764193
+        ],
+        "network_1sigma_answered": 0.017205470119768387,
+        "network_median": 0.010782061350280703,
+        "network_median_answered": 0.010579566756582004,
+        "baseline_1sigma": 0.038961687031124265,
+        "baseline_median": 0.0165633095219404,
+        "bad_rate_network": 0.02127659574468085,
+        "bad_rate_network_answered": 0.021739130434782608,
+        "bad_rate_baseline": 0.2553191489361702,
+        "coverage68": 0.7021276595744681,
+        "coverage95": 0.9787234042553191,
+        "coverage68_answered": 0.6956521739130435
+      },
+      "dnu": {
+        "network_1sigma": 0.009708879038177305,
+        "network_1sigma_band": [
+          0.007038854587348984,
+          0.011970255779811256
+        ],
+        "network_1sigma_answered": 0.009395196028847743,
+        "network_median": 0.004629738463058697,
+        "network_median_answered": 0.004443092716870212,
+        "baseline_1sigma": 0.018757061651330256,
+        "baseline_median": 0.0094139272391938,
+        "bad_rate_network": 0.0425531914893617,
+        "bad_rate_network_answered": 0.043478260869565216,
+        "bad_rate_baseline": 0.1276595744680851,
+        "coverage68": 0.6808510638297872,
+        "coverage95": 0.9787234042553191,
+        "coverage68_answered": 0.6739130434782609,
+        "relation_only_1sigma": 0.05295387841120816
+      },
+      "mass_median_err_answered": 0.032477607657645735
+    }
+  ]
+}
