@@ -1019,7 +1019,7 @@ the <strong>law of total variance</strong> gives</p>
 <div class="eq">total variance = mean of s<sub>i</sub>² + variance of the m<sub>i</sub></div>
 
 <h3>Loading a network back</h3>
-@@code src/starpulse/predict.py 62-67
+@@code src/starpulse/predict.py 69-74
 <ul>
   <li><code>torch.load</code> reads the checkpoint dictionary. <code>map_location=device</code> places the tensors
   on the chosen device; <code>weights_only=True</code> refuses to load anything except plain data.</li>
@@ -1029,7 +1029,7 @@ the <strong>law of total variance</strong> gives</p>
 </ul>
 
 <h3>Combining the members</h3>
-@@code src/starpulse/predict.py 93-106
+@@code src/starpulse/predict.py 107-120
 <ul>
   <li>The loop runs each member and converts its output to (mean of ln value, σ of ln value).
   <code>denormalise(*model(...))</code>: the <code>*</code> unpacks the two outputs of the model into the two
@@ -1043,7 +1043,7 @@ the <strong>law of total variance</strong> gives</p>
 </ul>
 
 <h3>One real spectrum</h3>
-@@code src/starpulse/predict.py 125-135
+@@code src/starpulse/predict.py 139-149
 <ul>
   <li><code>good</code> marks bins that are finite and positive; real spectra can contain bad values.</li>
   <li><code>to_features(...)</code> turns the spectrum into the 2048 numbers.</li>
@@ -1052,16 +1052,19 @@ the <strong>law of total variance</strong> gives</p>
   <li><code>summarise_one</code> turns row 0 of the result into a dictionary of plain numbers for the app:
   ν_max = exp(mean), the σ values, the intervals, each member's answer, and the abstention decision.</li>
 </ul>
-@@code src/starpulse/predict.py 140-140
-<p>The interval is symmetric in ln space, so in μHz it is "times or divided by" a factor. z = 1 gives the 68%
-interval and z = 1.96 the 95% interval.</p>
+@@code src/starpulse/predict.py 154-154
+<p>The interval is symmetric in ln space, so in μHz it is "times or divided by" a factor. Without calibration
+z = 1 gives the 68% interval and z = 1.96 the 95% interval. With a <code>calibration.json</code> next to the
+weights, z is the conformal multiplier fitted on validation stars for that observation length (chapter on
+<code>calibrate.py</code>).</p>
 
 <h3>Declining to answer</h3>
-@@code src/starpulse/predict.py 155-169
+@@code src/starpulse/predict.py 171-185
 <p>Three reasons to abstain, collected in a list (an empty list means "answer"):</p>
 <ol>
-  <li>The total relative uncertainty on Δν is above 5%. Mass goes as Δν⁻⁴, so 5% in Δν is already 20% in
-  mass.</li>
+  <li>The relative uncertainty on Δν is above <code>threshold</code>. Without calibration that is 5% (mass goes
+  as Δν⁻⁴, so 5% in Δν is already 20% in mass); with calibration it is the calibrated 68% half-width compared with
+  the threshold chosen on validation stars (about 8%).</li>
   <li>Some member's answer lies more than 3 σ from the ensemble mean. The <code>disagreement</code> line computes
   that distance for every member and both targets at once.</li>
   <li>The estimated ν_max is outside 10 to 250 μHz, the range the network was trained on.</li>

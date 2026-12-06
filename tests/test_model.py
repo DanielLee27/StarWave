@@ -3,6 +3,7 @@
 Everything runs on the CPU in a few seconds and needs no trained checkpoints.
 """
 
+import json
 import math
 
 import numpy as np
@@ -131,7 +132,7 @@ def test_train_then_predict_end_to_end(tmp_path):
     expected_keys = {
         "numax", "dnu", "numax_rel_sigma", "dnu_rel_sigma", "aleatoric", "epistemic",
         "numax_interval68", "dnu_interval68", "numax_interval95", "dnu_interval95",
-        "members", "n_members", "abstain", "abstain_reasons",
+        "members", "n_members", "abstain", "abstain_reasons", "calibrated",
     }  # fmt: skip
     assert set(result) == expected_keys
     assert isinstance(result["numax"], float) and isinstance(result["dnu"], float)
@@ -146,3 +147,18 @@ def test_train_then_predict_end_to_end(tmp_path):
     total = result["numax_rel_sigma"]
     parts = math.hypot(result["aleatoric"]["numax"], result["epistemic"]["numax"])
     assert abs(total - parts) < 1e-6
+
+    # A calibration.json next to the weights is picked up: intervals become
+    # q * sigma, and the abstention threshold comes from the file.
+    assert result["calibrated"] is False
+    q = {"numax": {"0.68": 2.0, "0.95": 5.0}, "dnu": {"0.68": 2.0, "0.95": 5.0}}
+    calibration = {"multipliers": {"27": q, "365": q}, "abstain_dnu_rel_sigma": 1e-9}
+    (tmp_path / "calibration.json").write_text(json.dumps(calibration))
+    calibrated = load_predictor(tmp_path, device="cpu").predict(
+        freq.numpy(), observed[0].numpy(), obs_days=27
+    )
+    assert calibrated["calibrated"] is True
+    assert abs(calibrated["dnu_rel_sigma"] - 2.0 * result["dnu_rel_sigma"]) < 1e-6
+    low95, high95 = calibrated["dnu_interval95"]
+    assert abs(math.log(high95 / low95) - 10.0 * result["dnu_rel_sigma"]) < 1e-5
+    assert calibrated["abstain"] and "threshold" in calibrated["abstain_reasons"][0]

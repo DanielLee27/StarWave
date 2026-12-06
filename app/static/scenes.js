@@ -336,7 +336,9 @@
       return;
     }
     const thr = thresholdPct(first.prediction);
-    $("stop-footnote").textContent = "The " + thr + "% line is provisional: it will be chosen on validation stars before the final test.";
+    $("stop-footnote").textContent = first.prediction && first.prediction.calibrated
+      ? "The " + thr + "% line was chosen on validation stars: the largest at which at most 5% of answers are more than 10% off. Error bars are conformally calibrated on the same stars."
+      : "The " + thr + "% line is provisional: it will be chosen on validation stars before the final test.";
 
     function describe(data, isFirst) {
       const p = data.prediction, days = Math.round(data.obs_days);

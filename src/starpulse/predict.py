@@ -10,6 +10,12 @@ equal-weight MIXTURE of these Gaussians, whose mean and variance are
 
 This is the law of total variance. The reported value is exp(mean).
 
+Calibration (Phase 4). If the checkpoint folder holds a `calibration.json`
+(written by scripts/calibrate_real.py), the Gaussian multipliers 1 and 1.96
+are replaced by conformal multipliers fitted on validation stars, and the
+abstention threshold is the one chosen there. Without the file the old
+Gaussian intervals and the provisional threshold are used.
+
 The public interface (`load_predictor`, `Predictor.predict`) is a contract
 with the web app; do not change names or keys without changing the app.
 """
@@ -22,13 +28,14 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from . import calibrate
 from .constants import NUMAX_MAX, NUMAX_MIN
 from .features import log_frequency_grid, obs_length_feature, to_features
 from .model import ModelConfig, StarPulseNet, denormalise
 
-# PROVISIONAL: abstain when the total relative 1-sigma error on dnu exceeds
-# this. 0.05 is a placeholder (mass ~ dnu^-4, so 5% in dnu is already ~20% in
-# mass). The real threshold must be chosen on VALIDATION data in Phase 4.
+# Fallback when no calibration.json exists: abstain when the relative 1-sigma
+# error on dnu exceeds this (mass ~ dnu^-4, so 5% in dnu is already ~20% in
+# mass). With a calibration file the threshold chosen on validation is used.
 ABSTAIN_DNU_REL_SIGMA = 0.05
 
 # PROVISIONAL: abstain when any member's mean lies more than this many of the
@@ -70,11 +77,18 @@ def load_member(path: Path, device: torch.device) -> tuple[StarPulseNet, dict]:
 class Predictor:
     """A trained ensemble plus the feature grid it was trained on."""
 
-    def __init__(self, models: list[StarPulseNet], grid: torch.Tensor, device: torch.device):
+    def __init__(
+        self,
+        models: list[StarPulseNet],
+        grid: torch.Tensor,
+        device: torch.device,
+        calibration: dict | None = None,
+    ):
         self.models = models
         self.grid = grid
         self.device = device
         self.n_members = len(models)
+        self.calibration = calibration  # contents of calibration.json, or None
 
     def predict_batch(self, features: torch.Tensor, obs_feature: torch.Tensor) -> dict:
         """Ensemble prediction for a batch of ready-made features.
@@ -132,7 +146,7 @@ class Predictor:
         features = to_features(freq[good], power[good], self.grid.numpy())
         obs_feature = np.array([obs_length_feature(obs_days)], dtype=np.float32)
         batch = self.predict_batch(features[None, :], obs_feature)
-        return summarise_one(batch, index=0)
+        return summarise_one(batch, index=0, calibration=self.calibration, obs_days=obs_days)
 
 
 def interval(ln_mean: float, sigma: float, z: float) -> list[float]:
@@ -146,17 +160,19 @@ def abstention(
     member_ln_mean: np.ndarray,
     ln_mean: np.ndarray,
     sigma_aleatoric: np.ndarray,
+    threshold: float = ABSTAIN_DNU_REL_SIGMA,
 ) -> list[str]:
     """Reasons to refuse to answer (empty list = answer is given).
 
     member_ln_mean is [M, 2]; ln_mean and sigma_aleatoric are [2].
-    All thresholds are PROVISIONAL until Phase 4.
+    `threshold` applies to dnu_rel_sigma (the calibrated one when calibrated).
+    The app reads the "<x>% threshold" wording back; keep it.
     """
     reasons = []
-    if dnu_rel_sigma > ABSTAIN_DNU_REL_SIGMA:
+    if dnu_rel_sigma > threshold:
         reasons.append(
             f"dnu uncertainty {100 * dnu_rel_sigma:.1f}% exceeds "
-            f"{100 * ABSTAIN_DNU_REL_SIGMA:.0f}% threshold"
+            f"{100 * threshold:.1f}% threshold"
         )
     # Largest distance of any member from the ensemble mean, in sigmas.
     disagreement = np.abs(member_ln_mean - ln_mean[None, :]) / sigma_aleatoric[None, :]
@@ -169,8 +185,15 @@ def abstention(
     return reasons
 
 
-def summarise_one(batch: dict, index: int) -> dict:
-    """Turn row `index` of a `predict_batch` result into the app's dict."""
+def summarise_one(
+    batch: dict, index: int, calibration: dict | None = None, obs_days: float | None = None
+) -> dict:
+    """Turn row `index` of a `predict_batch` result into the app's dict.
+
+    With `calibration`, the 68% and 95% half-widths are q68 * sigma and
+    q95 * sigma (conformal multipliers at this observation length), and
+    numax_rel_sigma / dnu_rel_sigma report the calibrated 68% half-width.
+    """
     ln_mean = batch["ln_mean"][index]  # [2]
     sigma_total = batch["sigma_total"][index]
     sigma_aleatoric = batch["sigma_aleatoric"][index]
@@ -180,8 +203,15 @@ def summarise_one(batch: dict, index: int) -> dict:
 
     numax = math.exp(float(ln_mean[0]))
     dnu = math.exp(float(ln_mean[1]))
-    numax_sigma = float(sigma_total[0])
-    dnu_sigma = float(sigma_total[1])
+    if calibration is not None:
+        table = calibration["multipliers"]
+        q68 = [calibrate.multiplier(table, obs_days, t, 0.68) for t in calibrate.TARGETS]
+        q95 = [calibrate.multiplier(table, obs_days, t, 0.95) for t in calibrate.TARGETS]
+        threshold = calibration["abstain_dnu_rel_sigma"]
+    else:
+        q68, q95, threshold = [Z_68, Z_68], [Z_95, Z_95], ABSTAIN_DNU_REL_SIGMA
+    numax_sigma = q68[0] * float(sigma_total[0])
+    dnu_sigma = q68[1] * float(sigma_total[1])
 
     members = []
     for m in range(member_ln_mean.shape[0]):
@@ -194,7 +224,7 @@ def summarise_one(batch: dict, index: int) -> dict:
             }
         )
 
-    reasons = abstention(numax, dnu_sigma, member_ln_mean, ln_mean, sigma_aleatoric)
+    reasons = abstention(numax, dnu_sigma, member_ln_mean, ln_mean, sigma_aleatoric, threshold)
     return {
         "numax": numax,
         "dnu": dnu,
@@ -202,10 +232,11 @@ def summarise_one(batch: dict, index: int) -> dict:
         "dnu_rel_sigma": dnu_sigma,
         "aleatoric": {"numax": float(sigma_aleatoric[0]), "dnu": float(sigma_aleatoric[1])},
         "epistemic": {"numax": float(sigma_epistemic[0]), "dnu": float(sigma_epistemic[1])},
-        "numax_interval68": interval(float(ln_mean[0]), numax_sigma, Z_68),
-        "dnu_interval68": interval(float(ln_mean[1]), dnu_sigma, Z_68),
-        "numax_interval95": interval(float(ln_mean[0]), numax_sigma, Z_95),
-        "dnu_interval95": interval(float(ln_mean[1]), dnu_sigma, Z_95),
+        "numax_interval68": interval(float(ln_mean[0]), float(sigma_total[0]), q68[0]),
+        "dnu_interval68": interval(float(ln_mean[1]), float(sigma_total[1]), q68[1]),
+        "numax_interval95": interval(float(ln_mean[0]), float(sigma_total[0]), q95[0]),
+        "dnu_interval95": interval(float(ln_mean[1]), float(sigma_total[1]), q95[1]),
+        "calibrated": calibration is not None,
         "members": members,
         "n_members": len(members),
         "abstain": len(reasons) > 0,
@@ -243,4 +274,4 @@ def load_predictor(
     grid = log_frequency_grid(
         grid_settings["n_points"], grid_settings["f_min"], grid_settings["f_max"]
     )
-    return Predictor(models, grid, device)
+    return Predictor(models, grid, device, calibrate.load(paths[0].parent / "calibration.json"))
