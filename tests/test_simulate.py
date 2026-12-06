@@ -146,3 +146,10 @@ def test_simulate_shapes():
     assert observed.shape == mean.shape == (3, freq.numel())
     assert bool((observed >= 0).all())
     assert theta["numax"].shape == (3,)
+
+
+def test_dnu_scatter_sets_prior_width_around_stello_relation():
+    for scatter in (0.06, 0.12):
+        theta = simulate.sample_prior(20_000, make_generator(6), dnu_scatter=scatter)
+        offset = torch.log(theta["dnu"] / (0.26 * theta["numax"] ** 0.77))
+        assert abs(float(offset.std()) - scatter) < 0.005

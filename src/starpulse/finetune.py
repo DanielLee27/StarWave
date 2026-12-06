@@ -118,6 +118,8 @@ def finetune_member(
     )
     model = StarPulseNet(ModelConfig.from_dict(checkpoint["model_config"])).to(device)
     model.load_state_dict(checkpoint["model_state"])  # start from the pre-trained weights
+    # Rehearse with the prior the member was pre-trained on (older checkpoints: 0.06).
+    dnu_scatter = checkpoint["train_config"].get("dnu_scatter", 0.06)
     model.train()
 
     optimizer = torch.optim.AdamW(
@@ -157,7 +159,8 @@ def finetune_member(
         if config.synthetic_per_batch > 0:
             obs_days = OBS_LENGTHS_DAYS[rng.integers(len(OBS_LENGTHS_DAYS))]
             synthetic = simulate_batch(
-                config.synthetic_per_batch, obs_days, generators, device, grid
+                config.synthetic_per_batch, obs_days, generators, device, grid,
+                dnu_scatter=dnu_scatter,
             )
             features = torch.cat([features, synthetic.features])
             obs_feature = torch.cat([obs_feature, synthetic.obs_feature])

@@ -26,15 +26,18 @@ def main() -> None:
     parser.add_argument("--name", default="real_300", help="dataset name used when building it")
     parser.add_argument("--steps", type=int, default=FinetuneConfig.steps)
     parser.add_argument("--members", type=int, default=5)
+    parser.add_argument("--source", default="checkpoints", help="pre-trained checkpoint folder")
+    parser.add_argument("--target", default="checkpoints_finetuned", help="where to save")
+    parser.add_argument("--log", default="outputs/finetune_log.json")
     args = parser.parse_args()
 
     logs = finetune_ensemble(
         args.name,
         n_members=args.members,
         config=FinetuneConfig(steps=args.steps),
-        source_dir=ROOT / "checkpoints",
-        target_dir=ROOT / "checkpoints_finetuned",
-        log_path=ROOT / "outputs" / "finetune_log.json",
+        source_dir=ROOT / args.source,
+        target_dir=ROOT / args.target,
+        log_path=ROOT / args.log,
     )
     print("\nReal validation loss (lower is better):")
     for log in logs:

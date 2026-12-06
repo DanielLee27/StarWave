@@ -156,8 +156,13 @@ def sample_prior(
     n: int,
     generator: torch.Generator | None = None,
     numax_range: tuple[float, float] = (NUMAX_MIN, NUMAX_MAX),
+    dnu_scatter: float = 0.06,
 ) -> dict[str, torch.Tensor]:
     """Draw `n` plausible red giants. Returns {name: tensor[n]} (float64).
+
+    `dnu_scatter` is the log-normal scatter of dnu around the Stello relation.
+    0.06 matches the core of the Yu et al. 2018 catalog (robust sigma 0.056)
+    but not its tails (2.2% of stars lie beyond 0.18); see DECISIONS.md P8.
 
     nu_max is log-uniform; everything else follows an empirical relation in
     nu_max with log-normal scatter, so the network cannot simply memorise the
@@ -166,8 +171,8 @@ def sample_prior(
     g = generator
     numax = _log_uniform(n, *numax_range, g)
 
-    # dnu ~ 0.26 * numax^0.77 (Stello et al. 2009), 6% scatter (mass spread).
-    dnu = 0.26 * numax**0.77 * _log_normal_scatter(n, 0.06, g)
+    # dnu ~ 0.26 * numax^0.77 (Stello et al. 2009), scatter from the mass spread.
+    dnu = 0.26 * numax**0.77 * _log_normal_scatter(n, dnu_scatter, g)
 
     # VERIFY: eps(dnu) for red giants, roughly Corsaro et al. 2012.
     eps = 0.60 + 0.63 * torch.log10(dnu) + 0.05 * torch.randn(n, dtype=torch.float64, generator=g)

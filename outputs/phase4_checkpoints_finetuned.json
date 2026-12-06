@@ -96,7 +96,11 @@
       "mass_median_err_answered": 0.08119927854558562,
       "radius_median_err_answered": 0.03703435606666555,
       "mass_coverage68_answered": 0.6558441558441559,
-      "radius_coverage68_answered": 0.6623376623376623
+      "radius_coverage68_answered": 0.6623376623376623,
+      "mass_slope": 0.17699161561779073,
+      "relation_outlier_chunks": 91,
+      "dnu_median_err_relation_outliers": 0.10799765586853027,
+      "dnu_median_err_typical": 0.021527886390686035
     },
     {
       "obs_days": 54,
@@ -131,7 +135,11 @@
       "mass_median_err_answered": 0.06036959710217604,
       "radius_median_err_answered": 0.026873219513796842,
       "mass_coverage68_answered": 0.6551724137931034,
-      "radius_coverage68_answered": 0.6436781609195402
+      "radius_coverage68_answered": 0.6436781609195402,
+      "mass_slope": 0.33730748575672603,
+      "relation_outlier_chunks": 42,
+      "dnu_median_err_relation_outliers": 0.09619319438934326,
+      "dnu_median_err_typical": 0.012186110019683838
     },
     {
       "obs_days": 80,
@@ -166,7 +174,11 @@
       "mass_median_err_answered": 0.05079703622167148,
       "radius_median_err_answered": 0.0243577786168655,
       "mass_coverage68_answered": 0.640625,
-      "radius_coverage68_answered": 0.6354166666666666
+      "radius_coverage68_answered": 0.6354166666666666,
+      "mass_slope": 0.4027409954862722,
+      "relation_outlier_chunks": 28,
+      "dnu_median_err_relation_outliers": 0.0823451578617096,
+      "dnu_median_err_typical": 0.008343935012817383
     },
     {
       "obs_days": 180,
@@ -201,7 +213,11 @@
       "mass_median_err_answered": 0.048478874073798695,
       "radius_median_err_answered": 0.019199176364071535,
       "mass_coverage68_answered": 0.6082474226804123,
-      "radius_coverage68_answered": 0.5773195876288659
+      "radius_coverage68_answered": 0.5773195876288659,
+      "mass_slope": 0.5164647341036352,
+      "relation_outlier_chunks": 14,
+      "dnu_median_err_relation_outliers": 0.06043967604637146,
+      "dnu_median_err_typical": 0.006106555461883545
     },
     {
       "obs_days": 365,
@@ -236,7 +252,11 @@
       "mass_median_err_answered": 0.030787760815266907,
       "radius_median_err_answered": 0.017664321133607608,
       "mass_coverage68_answered": 0.5957446808510638,
-      "radius_coverage68_answered": 0.574468085106383
+      "radius_coverage68_answered": 0.574468085106383,
+      "mass_slope": 0.5851025772539606,
+      "relation_outlier_chunks": 7,
+      "dnu_median_err_relation_outliers": 0.06509488821029663,
+      "dnu_median_err_typical": 0.003993600606918335
     }
   ],
   "abstention_curves_crossfit": {

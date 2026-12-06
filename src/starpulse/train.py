@@ -55,6 +55,7 @@ class TrainConfig:
     sim_chunk: int = 64  # stars simulated at once (memory limit)
     f_min: float = 1.0  # lower edge of the feature grid [uHz]
     f_max: float = KEPLER_LC_NYQUIST  # upper edge of the feature grid [uHz]
+    dnu_scatter: float = 0.06  # prior scatter of dnu around the Stello relation
 
 
 @dataclass
@@ -97,6 +98,7 @@ def simulate_batch(
     device: torch.device,
     grid: torch.Tensor,
     sim_chunk: int = 64,
+    dnu_scatter: float = 0.06,
 ) -> Batch:
     """Simulate `n` stars observed for `obs_days` and turn them into features.
 
@@ -104,7 +106,7 @@ def simulate_batch(
     enough for training data); features.py then works in float64.
     """
     cpu_generator, device_generator = generators
-    theta = sample_prior(n, cpu_generator)
+    theta = sample_prior(n, cpu_generator, dnu_scatter=dnu_scatter)
     theta_device = {name: value.to(device=device, dtype=torch.float32) for name, value in theta.items()}
     freq = frequency_grid(obs_days).to(device)
 
@@ -125,6 +127,7 @@ def make_validation_set(
     grid: torch.Tensor,
     seed: int = VALIDATION_SEED,
     sim_chunk: int = 64,
+    dnu_scatter: float = 0.06,
 ) -> dict[int, Batch]:
     """A fixed, seeded set of synthetic stars for every observation length.
 
@@ -133,7 +136,9 @@ def make_validation_set(
     """
     generators = make_generators(seed, device)
     return {
-        obs_days: simulate_batch(stars_per_length, obs_days, generators, device, grid, sim_chunk)
+        obs_days: simulate_batch(
+            stars_per_length, obs_days, generators, device, grid, sim_chunk, dnu_scatter
+        )
         for obs_days in OBS_LENGTHS_DAYS
     }
 
@@ -241,7 +246,8 @@ def train_member(
     grid = log_frequency_grid(model_config.n_grid, train_config.f_min, train_config.f_max)
     if val_set is None:
         val_set = make_validation_set(
-            train_config.val_stars_per_length, device, grid, sim_chunk=train_config.sim_chunk
+            train_config.val_stars_per_length, device, grid, sim_chunk=train_config.sim_chunk,
+            dnu_scatter=train_config.dnu_scatter,
         )
 
     torch.manual_seed(seed)  # fixes the initial weights
@@ -271,7 +277,8 @@ def train_member(
         choice = torch.randint(len(OBS_LENGTHS_DAYS), (1,), generator=generators[0]).item()
         obs_days = OBS_LENGTHS_DAYS[choice]
         batch = simulate_batch(
-            train_config.batch_size, obs_days, generators, device, grid, train_config.sim_chunk
+            train_config.batch_size, obs_days, generators, device, grid, train_config.sim_chunk,
+            train_config.dnu_scatter,
         )
         recent_losses.append(train_step(model, optimizer, batch, train_config.grad_clip))
 

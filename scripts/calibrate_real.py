@@ -38,6 +38,7 @@ from starpulse.scaling import mass, radius
 ROOT = Path(__file__).resolve().parents[1]
 BAD = 0.10  # "catastrophic": dnu more than 10% off (mass then > ~40% off)
 MAX_BAD_RATE = 0.05  # promise for answered chunks; see DECISIONS.md P5
+OUTLIER_OFFSET = 0.12  # |ln(dnu / Stello relation)| above this = "relation outlier" star
 N_FOLDS = 5
 N_SAMPLES = 4000  # Monte Carlo draws per chunk for mass and radius
 
@@ -126,6 +127,27 @@ def mass_radius(p: dict, sigma_cal: np.ndarray, rho: float, seed: int = 0) -> di
     return result
 
 
+def prior_leakage(p: dict, m: np.ndarray) -> dict:
+    """Does the network read the comb, or lean on the training relation dnu ~ numax^0.77?
+
+    mass_slope: slope of ln(mass from our nu_max, dnu) against ln(catalog mass)
+    over the chunks `m`, Teff cancels. 1 = no shrinkage; 0 = every star gets the
+    typical mass. Relation outliers are stars whose catalog dnu is more than
+    OUTLIER_OFFSET from 0.26 numax^0.77: a network that leans on the relation
+    gets those wrong even with a year of data.
+    """
+    ln_mass_true = 3 * p["ln_true"][m, 0] - 4 * p["ln_true"][m, 1]
+    ln_mass_pred = 3 * p["ln_mean"][m, 0] - 4 * p["ln_mean"][m, 1]
+    offset = p["ln_true"][:, 1] - np.log(0.26) - 0.77 * p["ln_true"][:, 0]
+    outlier = np.abs(offset) > OUTLIER_OFFSET
+    return {
+        "mass_slope": float(np.polyfit(ln_mass_true, ln_mass_pred, 1)[0]),
+        "relation_outlier_chunks": int((m & outlier).sum()),
+        "dnu_median_err_relation_outliers": float(np.median(p["err"][m & outlier, 1])) if (m & outlier).any() else None,
+        "dnu_median_err_typical": float(np.median(p["err"][m & ~outlier, 1])),
+    }
+
+
 def summarise_by_length(p: dict, cov_raw, cov_cal, abstain_x, mr, threshold_all) -> list[dict]:
     rows = []
     for days in np.unique(p["obs_days"]):
@@ -138,6 +160,7 @@ def summarise_by_length(p: dict, cov_raw, cov_cal, abstain_x, mr, threshold_all)
             "coverage_raw": cov_raw[str(int(days))],
             "coverage_conformal_crossfit": cov_cal[str(int(days))],
             "abstain_rate_crossfit": float(abstain_x[m].mean()),
+            "numax_median_err_all": float(np.median(p["err"][m, 0])),
             "dnu_median_err_all": float(np.median(p["err"][m, 1])),
             "dnu_bad_rate_all": float(np.mean(p["err"][m, 1] > BAD)),
             "dnu_median_err_answered": float(np.median(p["err"][answered, 1])) if answered.any() else None,
@@ -147,6 +170,7 @@ def summarise_by_length(p: dict, cov_raw, cov_cal, abstain_x, mr, threshold_all)
             "radius_median_err_answered": float(np.median(mr["radius"]["err"][answered])) if answered.any() else None,
             "mass_coverage68_answered": float(np.mean(mr["mass"]["in68"][answered])) if answered.any() else None,
             "radius_coverage68_answered": float(np.mean(mr["radius"]["in68"][answered])) if answered.any() else None,
+            **prior_leakage(p, m),
         })  # fmt: skip
     return rows
 
@@ -290,7 +314,8 @@ def main() -> None:
         print(f"{r['obs_days']:>4} d  dnu cov68 {cr['0.68']:.2f}->{cc['0.68']:.2f}  cov95 {cr['0.95']:.2f}->{cc['0.95']:.2f}"
               f"  abstain {r['abstain_rate_crossfit']:.2f}  bad(all) {r['dnu_bad_rate_all']:.3f}"
               f"  bad(ans) {r['dnu_bad_rate_answered']}  M err {r['mass_median_err_answered']}"
-              f"  M cov68 {r['mass_coverage68_answered']}")  # fmt: skip
+              f"  M cov68 {r['mass_coverage68_answered']}  M slope {r['mass_slope']:.2f}"
+              f"  dnu err outliers/typical {r['dnu_median_err_relation_outliers']}/{r['dnu_median_err_typical']:.4f}")  # fmt: skip
     print(f"Saved {checkpoints / 'calibration.json'} and {out}.json/.png")
 
 

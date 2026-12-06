@@ -28,20 +28,26 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--steps", type=int, default=defaults.steps, help="gradient steps per member")
     parser.add_argument("--batch-size", type=int, default=defaults.batch_size)
     parser.add_argument("--device", type=str, default=None, help="cuda or cpu (default: auto)")
+    parser.add_argument("--dnu-scatter", type=float, default=defaults.dnu_scatter,
+                        help="prior scatter of dnu around the Stello relation")  # fmt: skip
+    parser.add_argument("--out", default="checkpoints", help="checkpoint folder")
+    parser.add_argument("--log-dir", default="outputs", help="folder for the training logs")
     return parser.parse_args()
 
 
 def main() -> None:
     """Train the ensemble and print one summary line per member."""
     args = parse_arguments()
-    train_config = TrainConfig(steps=args.steps, batch_size=args.batch_size)
+    train_config = TrainConfig(
+        steps=args.steps, batch_size=args.batch_size, dnu_scatter=args.dnu_scatter
+    )
     start_time = time.time()
     logs = train_ensemble(
         n_members=args.members,
         train_config=train_config,
         model_config=ModelConfig(),
-        checkpoint_dir=PROJECT_ROOT / "checkpoints",
-        log_dir=PROJECT_ROOT / "outputs",
+        checkpoint_dir=PROJECT_ROOT / args.out,
+        log_dir=PROJECT_ROOT / args.log_dir,
         device=args.device,
     )
     print(f"\nensemble finished in {(time.time() - start_time) / 60:.1f} minutes")

@@ -1,6 +1,6 @@
 # data and model artefacts (re-creatable)
 data/
-checkpoints/
+checkpoints*/
 .superpowers/
 *.pt
 *.npz
