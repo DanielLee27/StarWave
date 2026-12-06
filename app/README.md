@@ -41,6 +41,17 @@ model per bin, so narrow peaks survive), the full-resolution region
 `nu_max ± 5 dnu`, and `prediction`, `derived` (mass and radius by Monte Carlo)
 and `crb` when available. `spectrum: false` skips the arrays.
 
+`GET /api/star?mission=kepler|tess&id=<KIC or TIC>&obs_days=27|54|80|180|365`
+fetches a real light curve from MAST (Kepler: the first 4 consecutive quarters,
+then the first clean chunk of that length; TESS: the first SPOC 2-minute sector,
+averaged onto Kepler's 29.4-minute cadence, 27 days only), processes it with the
+same code as the training data, and returns the pooled spectrum, `prediction`,
+`derived`, and `info` with the catalog values (Yu et al. 2018 or Hon et al. 2022)
+and, for Kepler, `dataset_split` when the star is one of the project's own
+train/val/test stars. The page's "A real star" section (`static/realstar.js`)
+uses it. With a `calibration.json` next to the weights, the intervals and the
+abstention threshold are the calibrated ones (`prediction.calibrated`).
+
 Two details worth knowing:
 
 - **Same seed, same star, longer look.** The noise in each bin is Exp(1), as

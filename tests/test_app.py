@@ -225,3 +225,36 @@ def test_results_endpoint_404_when_missing(monkeypatch, tmp_path):
 def test_json_safe_removes_nan():
     cleaned = server.json_safe({"a": float("nan"), "b": np.float64(2.0), "c": [np.int64(3), float("inf")]})
     assert cleaned == {"a": None, "b": 2.0, "c": [3, None]}
+
+
+@pytest.mark.parametrize("query", ["mission=mars&id=1", "mission=kepler&id=0",
+                                   "mission=kepler&id=5&obs_days=30", "mission=tess&id=5&obs_days=54"])  # fmt: skip
+def test_real_star_rejects_bad_requests(query):
+    assert client.get("/api/star?" + query).status_code == 422
+
+
+def test_real_star_reply_shape_without_network(monkeypatch):
+    # Replace the MAST download by a simulated 27-day spectrum, so the test needs no internet.
+    import torch
+
+    from starpulse import simulate as sim
+
+    freq, observed, _, _ = sim.simulate(1, 27, torch.Generator().manual_seed(1))
+    info = {"catalog": "Yu et al. 2018", "dataset_split": "train", "numax_cat": 60.0, "dnu_cat": 6.0}
+    monkeypatch.setattr(server, "real_star_spectrum",
+                        lambda mission, star_id, obs_days: (freq.numpy(), observed[0].numpy(), dict(info)))  # fmt: skip
+    data = client.get("/api/star?mission=kepler&id=123&obs_days=27").json()
+    assert data["info"]["dataset_split"] == "train"
+    assert data["teff_note"].startswith("no catalog temperature")  # no teff in info -> default, and said so
+    assert len(data["spectrum"]["freq"]) == len(data["spectrum"]["obs_max"]) > 10
+    if data["prediction"] is not None:
+        assert PREDICTION_KEYS <= set(data["prediction"])
+
+
+def test_real_star_no_data_is_a_404(monkeypatch):
+    def no_data(mission, star_id, obs_days):
+        raise RuntimeError("KIC 1: no Kepler long-cadence light curve found at MAST")
+
+    monkeypatch.setattr(server, "real_star_spectrum", no_data)
+    response = client.get("/api/star?mission=kepler&id=1&obs_days=27")
+    assert response.status_code == 404 and "MAST" in response.json()["detail"]

@@ -451,6 +451,85 @@ def run_simulation(req: SimulateRequest) -> dict:
 
 
 # --------------------------------------------------------------------------
+# A real star: Kepler (KIC) or TESS (TIC)
+# --------------------------------------------------------------------------
+
+DEFAULT_TEFF = 4800.0  # used only when no catalog lists the star; the reply says so
+_real_lock = threading.Lock()  # one MAST download at a time
+
+
+def dataset_split(kic: int) -> str | None:
+    """'train' / 'val' / 'test' if this KIC is in a built dataset, else None.
+
+    A star's split depends on its ID alone (splits.stable_split_of_star), so
+    being listed in any data/processed/*_index.csv is enough to know it.
+    """
+    import pandas as pd
+
+    for index in sorted((PROJECT_ROOT / "data" / "processed").glob("*_index.csv")):
+        listed = pd.read_csv(index, usecols=["kic", "split"]).drop_duplicates("kic")
+        match = listed[listed["kic"] == kic]
+        if len(match):
+            return str(match["split"].iloc[0])
+    return None
+
+
+def real_star_spectrum(mission: str, star_id: int, obs_days: int) -> tuple[np.ndarray, np.ndarray, dict]:
+    """(freq, psd, info) for a real star, processed exactly like the training data."""
+    if mission == "tess":
+        from starpulse.data_tess import load_hon2022_catalog, tess_spectrum
+
+        freq, psd, info = tess_spectrum(star_id, obs_days=27.0)
+        catalog = load_hon2022_catalog()
+        row = catalog[catalog["tic"] == star_id]
+        info["catalog"] = "Hon et al. 2022 (HD-TESS)"
+    else:
+        from starpulse.data_kepler import (
+            cut_chunks,
+            detrend,
+            download_light_curve,
+            load_yu2018_catalog,
+            power_spectrum,
+        )
+
+        star = download_light_curve(star_id, n_quarters=4)
+        time_days, flux_ppm = detrend(star["time"], star["flux"], star["quarter"])
+        chunks = cut_chunks(time_days, flux_ppm, obs_days)
+        if not chunks:
+            raise ValueError(f"no gap-free {obs_days}-day stretch in this star's first 4 quarters")
+        freq, psd = power_spectrum(*chunks[0], obs_days=obs_days)
+        catalog = load_yu2018_catalog()
+        row = catalog[catalog["kic"] == star_id]
+        info = {"catalog": "Yu et al. 2018", "dataset_split": dataset_split(star_id)}
+    if len(row):
+        r = row.iloc[0]
+        info.update(numax_cat=float(r["numax"]), dnu_cat=float(r["dnu"]), teff=float(r["teff"]))
+    return freq, psd, info
+
+
+def run_real_star(mission: str, star_id: int, obs_days: int) -> dict:
+    with _real_lock:
+        freq, psd, info = real_star_spectrum(mission, star_id, obs_days)
+    teff = info.get("teff")
+    teff_note = "" if teff and math.isfinite(teff) else f"no catalog temperature; {DEFAULT_TEFF:.0f} K assumed"
+    teff = teff if not teff_note else DEFAULT_TEFF
+    predictor = get_predictor()
+    prediction = None
+    if predictor is not None:
+        with _predict_lock, torch.no_grad():
+            prediction = predictor.predict(freq, psd, float(obs_days))
+    pooled = pool_log_bins(freq, {"obs": psd, "model": psd}, MAX_OVERVIEW_POINTS)
+    return json_safe({
+        "mission": mission, "id": star_id, "obs_days": obs_days, "info": info,
+        "teff_used": teff, "teff_note": teff_note,
+        "spectrum": {"freq": rounded(pooled["freq"]), "obs_max": rounded(pooled["obs_max"])},
+        "prediction": prediction,
+        "prediction_note": "" if predictor is not None else _predictor_state["note"],
+        "derived": propagate_mass_radius(prediction, teff, 0) if prediction else None,
+    })  # fmt: skip
+
+
+# --------------------------------------------------------------------------
 # HTTP layer
 # --------------------------------------------------------------------------
 
@@ -501,6 +580,21 @@ def meta() -> dict:
 @app.post("/api/simulate")
 def simulate_endpoint(req: SimulateRequest) -> dict:
     return run_simulation(req)
+
+
+@app.get("/api/star")
+def star_endpoint(mission: str = "kepler", id: int = 4448777, obs_days: int = 27) -> dict:
+    """Fetch a real light curve from MAST and answer for it (slow on first use: a download)."""
+    if mission not in ("kepler", "tess"):
+        raise HTTPException(status_code=422, detail="mission must be 'kepler' or 'tess'")
+    if not 0 < id < 10**10:
+        raise HTTPException(status_code=422, detail="id must be a positive KIC or TIC number")
+    if obs_days not in OBS_LENGTHS_DAYS or (mission == "tess" and obs_days != 27):
+        raise HTTPException(status_code=422, detail="obs_days must be one of 27, 54, 80, 180, 365 (TESS: 27)")
+    try:
+        return run_real_star(mission, id, obs_days)
+    except (RuntimeError, ValueError) as exc:  # no data at MAST, no clean chunk, ...
+        raise HTTPException(status_code=404, detail=str(exc)) from None
 
 
 @app.get("/api/results")

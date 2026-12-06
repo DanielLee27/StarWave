@@ -308,6 +308,30 @@
   </main>
   </section>
 
+  <section class="real-star" id="real-star" aria-labelledby="real-star-title">
+    <h2 id="real-star-title">A real star</h2>
+    <p class="real-lede">Fetch a light curve from the NASA archive (MAST), process it exactly like the
+      training data, and ask the network. The first request for a star downloads it, which can take a minute.</p>
+    <form id="real-form" class="real-form">
+      <label>Mission
+        <select id="real-mission">
+          <option value="kepler">Kepler (KIC)</option>
+          <option value="tess">TESS (TIC), one sector</option>
+        </select>
+      </label>
+      <label>Star ID <input id="real-id" type="number" min="1" step="1" value="4448777" required></label>
+      <label>Days of data
+        <select id="real-days">
+          <option>27</option><option>54</option><option>80</option><option>180</option><option>365</option>
+        </select>
+      </label>
+      <button type="submit" class="ghost-button" id="real-go">Ask the network</button>
+    </form>
+    <canvas id="real-canvas" class="real-canvas" width="900" height="300" role="img"
+            aria-label="Power spectrum of the requested star, log-log axes"></canvas>
+    <p id="real-result" class="real-result" aria-live="polite"></p>
+  </section>
+
   <footer class="colophon" id="method">
     <p>
       Spectra come from the project's simulator: white noise, two granulation components and
@@ -321,5 +345,6 @@
   <script src="/static/charts.js"></script>
   <script src="/static/scenes.js"></script>
   <script src="/static/app.js"></script>
+  <script src="/static/realstar.js"></script>
 </body>
 </html>

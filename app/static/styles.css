@@ -886,3 +886,13 @@ svg text { font-family: var(--sans); font-stretch: 88%; fill: var(--ink-2); font
   * { transition: none !important; animation: none !important; }
   html { scroll-behavior: auto; }  /* nav links jump instead of gliding */
 }
+
+/* A real star (Phase 6 demo) */
+.real-star { max-width: 72rem; margin: 4rem auto; padding: 0 1.5rem; }
+.real-form { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: flex-end; margin: 1.25rem 0; }
+.real-form label { display: flex; flex-direction: column; gap: 0.3rem; color: var(--ink-2); font-size: 0.9rem; }
+.real-form input, .real-form select { font: inherit; color: var(--ink); background: transparent;
+  border: 1px solid var(--ink-2); border-radius: 4px; padding: 0.35rem 0.5rem; }
+.real-form option { color: #111; }
+.real-canvas { width: 100%; height: auto; display: block; }
+.real-result { margin-top: 0.75rem; line-height: 1.6; min-height: 3em; }
