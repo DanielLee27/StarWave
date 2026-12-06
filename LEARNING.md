@@ -209,14 +209,18 @@ unresolved. Full table in `README.md`.
 
 ---
 
-## Phase 6 — Showcase (partly done)
+## Phase 6 — Showcase (mostly done)
 
 **Built:** `data_tess.py` (Hon et al. 2022 catalog; TESS 2-minute data averaged
 onto Kepler cadence), `scripts/tess_blind.py`, `GET /api/star` and the app's
 "A real star" section, the README rewritten around the results.
 
-**Not done:** the blind TESS run itself (MAST stopped answering overnight);
-the 1,500-star scale-up (same reason). Both commands are in the README.
+**Blind TESS result:** 14 of 20 planned stars could be fetched (MAST
+failures). The network answered 11, with median Δν error 4.3% and none more
+than 10% off; the classical baseline failed on 11 of 14. It declined the two
+lowest-ν_max stars and the one near the Nyquist limit.
+
+**Not done:** the 1,500-star scale-up (MAST unreliable). The command is in the README.
 
 **Questions**
 1. Why bin TESS onto Kepler's cadence instead of retraining? *The network learnt Kepler's Nyquist frequency, bin grid and attenuation; matching them is the smallest change that keeps the input in-distribution.*

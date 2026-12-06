@@ -13,8 +13,8 @@ support one.
 
 **Status: first complete pass through Phases 0–5; Phase 6 partly done.** The
 model, calibration, abstention rule and the single test-set evaluation exist.
-The blind TESS test is built but could not finish (MAST was unavailable
-overnight, see below), and the planned scale-up from 300 to 1,500 Kepler stars
+The blind TESS test ran on 14 stars instead of the planned 20 (MAST kept
+failing, see below), and the planned scale-up from 300 to 1,500 Kepler stars
 is deferred for the same reason. Many choices were made by Claude while
 Daniel was away; they are listed for review in `DECISIONS.md`.
 
@@ -121,21 +121,42 @@ reliance) chose the 12% model. Shrinkage is reduced, not gone.
 - The solar references (3090 μHz, 135.1 μHz, 5777 K) were **verified**: the
   scaling relations reproduce Yu et al.'s uncorrected masses to ±0.4%.
 
-## Blind TESS test (Phase 6, pending)
+## Blind TESS test (Phase 6)
+
+![blind TESS test](outputs/tess_blind_checkpoints_wide_finetuned.png)
 
 `scripts/tess_blind.py` predicts ν_max and Δν from a single 27-day TESS sector
-for 20 red giants (one random star per log-ν_max bin) and scores them against
-**Hon et al. 2022, AJ 164, 135 (HD-TESS)**, whose values come from ≥ 6 months of
-TESS data. TESS 2-minute light curves are averaged onto Kepler's 29.4-minute
-cadence so the network sees the sampling it was trained on. Nothing is tuned
-on these stars.
+and scores them against **Hon et al. 2022, AJ 164, 135 (HD-TESS)**, whose values
+come from ≥ 6 months of TESS data. Stars: one random star per log-ν_max bin
+(20 bins, seed 0, up to 4 candidates per bin). TESS 2-minute light curves are
+averaged onto Kepler's 29.4-minute cadence so the network sees the sampling it
+was trained on. Nothing was tuned on these stars; the model, calibration and
+threshold are the ones frozen before the Kepler test run.
 
-On the one star fetched before MAST stopped answering (HD 22349, ν_max 34 μHz),
-the fine-tuned network declined (calibrated σ(Δν) about 10%), and its best guess was 5% off,
-so declining was right. One star is an anecdote, not a result. Run:
+**14 stars, not 20:** in 6 bins none of the first 4 candidates could be
+fetched (39 skipped in all: no SPOC 2-minute light curve, or MAST timeouts and
+service errors). 14 stars is a small sample, so read these as indications.
+
+| (14 stars, one sector each) | Network | Classical baseline |
+|---|---|---|
+| answered | 11 of 14 | – |
+| Δν median error, all stars | 4.3% | 78% |
+| ν_max median error, all stars | 3.7% | 100% |
+| Δν > 10% off | 0 of 11 answered | 11 of 14 |
+| Δν inside calibrated 68% / 95% interval | 8 / 11 of 11 answered | – |
+| mass median error (answered, vs catalog-scaling mass) | 15% | – |
+
+- The network declined the two lowest-ν_max stars (ν_max ≈ 11–12 μHz, where
+  27 days resolves only a few Δν) and the highest (242 μHz, near Kepler's
+  Nyquist after binning). Its guesses for those were 4–10% off.
+- The numbers are in line with the 27-day Kepler test (answered Δν 1σ 3.9%),
+  so the cadence-matching trick seems to transfer. Mass is worse (15% vs 9%),
+  partly because the sample is small and mass ∝ Δν⁻⁴ amplifies the 4% errors.
+- The classical baseline (lightkurve defaults) fails on 11 of 14 single
+  sectors, as on short Kepler chunks.
 
 ```powershell
-& $py scripts\tess_blind.py --checkpoints checkpoints_wide_finetuned --n-stars 20
+& $py scripts	ess_blind.py --checkpoints checkpoints_wide_finetuned --n-stars 20
 ```
 
 ## Setup

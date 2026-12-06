@@ -1,0 +1,548 @@
+{
+  "checkpoints": "checkpoints_wide_finetuned",
+  "labels": "Hon et al. 2022, AJ 164, 135 (J/AJ/164/135)",
+  "summary": {
+    "n_stars": 14,
+    "n_answered": 11,
+    "network_dnu_median_err_answered": 0.0427661736262952,
+    "network_dnu_median_err_all": 0.043356836552784994,
+    "network_numax_median_err_all": 0.036972405252274854,
+    "baseline_dnu_median_err_all": 0.7763169977866505,
+    "baseline_numax_median_err_all": 1.0014460823871574,
+    "network_dnu_bad_rate_answered": 0.0,
+    "baseline_dnu_bad_rate_all": 0.7857142857142857,
+    "dnu_coverage68_answered": 0.7272727272727273,
+    "dnu_coverage95_answered": 1.0,
+    "mass_median_err_answered": 0.14779942981634508
+  },
+  "failures": [
+    {
+      "tic": 356785166,
+      "reason": "RuntimeError: TIC 356785166: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 370115058,
+      "reason": "RuntimeError: TIC 370115058: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 233048527,
+      "reason": "TimeoutError: Timeout limit of 600 exceeded."
+    },
+    {
+      "tic": 55241662,
+      "reason": "RuntimeError: TIC 55241662: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 349972681,
+      "reason": "RuntimeError: TIC 349972681: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 298731285,
+      "reason": "RuntimeError: TIC 298731285: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 166178050,
+      "reason": "RuntimeError: TIC 166178050: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 237201068,
+      "reason": "TimeoutError: Timeout limit of 600 exceeded."
+    },
+    {
+      "tic": 55404686,
+      "reason": "RemoteServiceError: Request failed.  If this problem persists, please notify archive[at]stsci.edu.'"
+    },
+    {
+      "tic": 167720983,
+      "reason": "RemoteServiceError: Request failed.  If this problem persists, please notify archive[at]stsci.edu.'"
+    },
+    {
+      "tic": 284191544,
+      "reason": "RuntimeError: TIC 284191544: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 233235802,
+      "reason": "RuntimeError: TIC 233235802: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 270492001,
+      "reason": "RuntimeError: TIC 270492001: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 31265556,
+      "reason": "RuntimeError: TIC 31265556: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 41113334,
+      "reason": "RuntimeError: TIC 41113334: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 370115759,
+      "reason": "RuntimeError: TIC 370115759: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 393490334,
+      "reason": "RuntimeError: TIC 393490334: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 30630925,
+      "reason": "RuntimeError: TIC 30630925: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 141184239,
+      "reason": "RuntimeError: TIC 141184239: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 391904443,
+      "reason": "RuntimeError: TIC 391904443: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 233203584,
+      "reason": "RuntimeError: TIC 233203584: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 271796704,
+      "reason": "RuntimeError: TIC 271796704: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 198163268,
+      "reason": "RuntimeError: TIC 198163268: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 238195758,
+      "reason": "RuntimeError: TIC 238195758: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 271596781,
+      "reason": "RuntimeError: TIC 271596781: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 255632885,
+      "reason": "RuntimeError: TIC 255632885: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 278408360,
+      "reason": "RuntimeError: TIC 278408360: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 224607260,
+      "reason": "RuntimeError: TIC 224607260: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 462554683,
+      "reason": "RuntimeError: TIC 462554683: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 149601804,
+      "reason": "RuntimeError: TIC 149601804: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 177255758,
+      "reason": "RuntimeError: TIC 177255758: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 230387586,
+      "reason": "RuntimeError: TIC 230387586: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 149219284,
+      "reason": "RuntimeError: TIC 149219284: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 373604714,
+      "reason": "RuntimeError: TIC 373604714: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 32036084,
+      "reason": "RuntimeError: TIC 32036084: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 279615774,
+      "reason": "RuntimeError: TIC 279615774: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 55524635,
+      "reason": "RuntimeError: TIC 55524635: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 177284864,
+      "reason": "RuntimeError: TIC 177284864: no SPOC 2-minute light curve at MAST"
+    },
+    {
+      "tic": 261396829,
+      "reason": "RuntimeError: TIC 261396829: no SPOC 2-minute light curve at MAST"
+    }
+  ],
+  "stars": [
+    {
+      "tic": 389366679,
+      "hd": 270053,
+      "tmag": 9.2,
+      "sector": 8,
+      "span_days": 24.010026911981978,
+      "duty_cycle": 0.6690115637860082,
+      "numax_cat": 11.41,
+      "dnu_cat": 1.7,
+      "teff": 4362.0,
+      "numax_net": 11.941438315053848,
+      "dnu_net": 1.7873508489413223,
+      "dnu_rel_sigma": 0.109309888536397,
+      "numax_rel_sigma": 0.08133025159507312,
+      "dnu_in68": true,
+      "dnu_in95": true,
+      "abstain": true,
+      "abstain_reasons": [
+        "dnu uncertainty 10.9% exceeds 10.0% threshold"
+      ],
+      "calibrated": true,
+      "numax_base": 267.5,
+      "dnu_base": 22.381792223061904,
+      "mass_cat_scaling": 1.3175956310454975,
+      "mass_net": 1.236094213528888,
+      "radius_cat_scaling": 20.264302839251044,
+      "radius_net": 19.18584286415511
+    },
+    {
+      "tic": 219777669,
+      "hd": 160361,
+      "tmag": 5.9,
+      "sector": 14,
+      "span_days": 26.850068698964034,
+      "duty_cycle": 0.9573525205761316,
+      "numax_cat": 12.4,
+      "dnu_cat": 1.86,
+      "teff": 4347.0,
+      "numax_net": 12.228699537060214,
+      "dnu_net": 1.7889913790421477,
+      "dnu_rel_sigma": 0.11122779593223431,
+      "numax_rel_sigma": 0.04849438632132497,
+      "dnu_in68": true,
+      "dnu_in95": true,
+      "abstain": true,
+      "abstain_reasons": [
+        "dnu uncertainty 11.1% exceeds 10.0% threshold"
+      ],
+      "calibrated": true,
+      "numax_base": 87.5,
+      "dnu_base": 9.493182169169346,
+      "mass_cat_scaling": 1.1740596037638684,
+      "mass_net": 1.3157842964766528,
+      "radius_cat_scaling": 18.36503040389641,
+      "radius_net": 19.577608242529056
+    },
+    {
+      "tic": 29831118,
+      "hd": 28633,
+      "tmag": 8.1,
+      "sector": 27,
+      "span_days": 24.356906286096883,
+      "duty_cycle": 0.8627524691358025,
+      "numax_cat": 30.45,
+      "dnu_cat": 3.73,
+      "teff": 4806.0,
+      "numax_net": 31.329220660680175,
+      "dnu_net": 3.9659304855918958,
+      "dnu_rel_sigma": 0.08568903107585735,
+      "numax_rel_sigma": 0.0388734545815117,
+      "dnu_in68": true,
+      "dnu_in95": true,
+      "abstain": false,
+      "abstain_reasons": [],
+      "calibrated": true,
+      "numax_base": 165.5,
+      "dnu_base": 17.639824738590043,
+      "mass_cat_scaling": 1.2496679159854487,
+      "mass_net": 1.064967710543019,
+      "radius_cat_scaling": 11.79132341444497,
+      "radius_net": 10.731299464699163
+    },
+    {
+      "tic": 149347534,
+      "hd": 37336,
+      "tmag": 8.3,
+      "sector": 1,
+      "span_days": 27.872138218089614,
+      "duty_cycle": 0.9520549176954732,
+      "numax_cat": 31.99,
+      "dnu_cat": 3.81,
+      "teff": 4841.0,
+      "numax_net": 33.408067313516106,
+      "dnu_net": 3.6753640650190347,
+      "dnu_rel_sigma": 0.05634634669876881,
+      "numax_rel_sigma": 0.04962748540509487,
+      "dnu_in68": true,
+      "dnu_in95": true,
+      "abstain": false,
+      "abstain_reasons": [],
+      "calibrated": true,
+      "numax_base": 130.5,
+      "dnu_base": 12.918272722194198,
+      "mass_cat_scaling": 1.3456677614396508,
+      "mass_net": 1.7698955093893722,
+      "radius_cat_scaling": 11.916065037144254,
+      "radius_net": 13.372702978810716
+    },
+    {
+      "tic": 141413219,
+      "hd": 38332,
+      "tmag": 8.5,
+      "sector": 1,
+      "span_days": 27.87152062517168,
+      "duty_cycle": 0.9528117181069958,
+      "numax_cat": 40.55,
+      "dnu_cat": 4.48,
+      "teff": 4735.0,
+      "numax_net": 39.01802183668486,
+      "dnu_net": 4.204148907041095,
+      "dnu_rel_sigma": 0.06131198102003932,
+      "numax_rel_sigma": 0.043426974320883716,
+      "dnu_in68": false,
+      "dnu_in95": true,
+      "abstain": false,
+      "abstain_reasons": [],
+      "calibrated": true,
+      "numax_base": 187.5,
+      "dnu_base": 17.202995345071724,
+      "mass_cat_scaling": 1.3868608903100506,
+      "mass_net": 1.593146684601233,
+      "radius_cat_scaling": 10.804280656314354,
+      "radius_net": 11.805111519667122
+    },
+    {
+      "tic": 261332418,
+      "hd": 44027,
+      "tmag": 9.0,
+      "sector": 2,
+      "span_days": 27.40146075241716,
+      "duty_cycle": 0.9581093209876543,
+      "numax_cat": 46.49,
+      "dnu_cat": 4.72,
+      "teff": 4750.0,
+      "numax_net": 46.983480290637196,
+      "dnu_net": 4.688225709365351,
+      "dnu_rel_sigma": 0.04019303762884441,
+      "numax_rel_sigma": 0.04811719614687959,
+      "dnu_in68": true,
+      "dnu_in95": true,
+      "abstain": false,
+      "abstain_reasons": [],
+      "calibrated": true,
+      "numax_base": 43.5,
+      "dnu_base": 4.773577876001253,
+      "mass_cat_scaling": 1.7042898790938272,
+      "mass_net": 1.8073169601399357,
+      "radius_cat_scaling": 11.176952070537244,
+      "radius_net": 11.449222603321424
+    },
+    {
+      "tic": 261328627,
+      "hd": 43923,
+      "tmag": 8.6,
+      "sector": 10,
+      "span_days": 24.500090419461568,
+      "duty_cycle": 0.7825316255144033,
+      "numax_cat": 53.75,
+      "dnu_cat": 5.19,
+      "teff": 4855.0,
+      "numax_net": 54.4741978536179,
+      "dnu_net": 5.537474626494768,
+      "dnu_rel_sigma": 0.09602801220769086,
+      "numax_rel_sigma": 0.03799053856142098,
+      "dnu_in68": true,
+      "dnu_in95": true,
+      "abstain": false,
+      "abstain_reasons": [],
+      "calibrated": true,
+      "numax_base": 142.5,
+      "dnu_base": 16.35875434141774,
+      "mass_cat_scaling": 1.861839467259386,
+      "mass_net": 1.4955529455587417,
+      "radius_cat_scaling": 10.805364082833892,
+      "radius_net": 9.619732539286924
+    },
+    {
+      "tic": 391946903,
+      "hd": 57127,
+      "tmag": 8.5,
+      "sector": 1,
+      "span_days": 27.872077041688154,
+      "duty_cycle": 0.9528117181069958,
+      "numax_cat": 62.73,
+      "dnu_cat": 5.69,
+      "teff": 4964.0,
+      "numax_net": 59.974402529262925,
+      "dnu_net": 5.61038190252438,
+      "dnu_rel_sigma": 0.04453919451498711,
+      "numax_rel_sigma": 0.049418462896415605,
+      "dnu_in68": true,
+      "dnu_in95": true,
+      "abstain": false,
+      "abstain_reasons": [],
+      "calibrated": true,
+      "numax_base": 161.5,
+      "dnu_base": 12.048381292149688,
+      "mass_cat_scaling": 2.117955655046524,
+      "mass_net": 1.9582500952540627,
+      "radius_cat_scaling": 10.60883453979529,
+      "radius_net": 10.432730805346102
+    },
+    {
+      "tic": 220402024,
+      "hd": 29781,
+      "tmag": 5.8,
+      "sector": 2,
+      "span_days": 27.401706055405267,
+      "duty_cycle": 0.9588661213991769,
+      "numax_cat": 79.27,
+      "dnu_cat": 6.92,
+      "teff": 5059.0,
+      "numax_net": 76.40321383569376,
+      "dnu_net": 6.615883303603418,
+      "dnu_rel_sigma": 0.07248817157684684,
+      "numax_rel_sigma": 0.035484359658033426,
+      "dnu_in68": true,
+      "dnu_in95": true,
+      "abstain": false,
+      "abstain_reasons": [],
+      "calibrated": true,
+      "numax_base": 78.5,
+      "dnu_base": 9.931362830795038,
+      "mass_cat_scaling": 2.009979473810221,
+      "mass_net": 2.154135225054414,
+      "radius_cat_scaling": 9.1501885614676,
+      "radius_net": 9.648711685918137
+    },
+    {
+      "tic": 231098685,
+      "hd": 29795,
+      "tmag": 8.2,
+      "sector": 1,
+      "span_days": 27.87200096756771,
+      "duty_cycle": 0.9520549176954732,
+      "numax_cat": 82.11,
+      "dnu_cat": 7.08,
+      "teff": 5048.0,
+      "numax_net": 85.93751254227676,
+      "dnu_net": 7.38278450927417,
+      "dnu_rel_sigma": 0.030493264247305696,
+      "numax_rel_sigma": 0.03083533090959989,
+      "dnu_in68": false,
+      "dnu_in95": true,
+      "abstain": false,
+      "abstain_reasons": [],
+      "calibrated": true,
+      "numax_base": 86.5,
+      "dnu_base": 7.335640767085404,
+      "mass_cat_scaling": 2.032013324827316,
+      "mass_net": 1.9703301062743739,
+      "radius_cat_scaling": 9.044618324633895,
+      "radius_net": 8.705688073757525
+    },
+    {
+      "tic": 294785164,
+      "hd": 270759,
+      "tmag": 9.5,
+      "sector": 27,
+      "span_days": 24.233821804756982,
+      "duty_cycle": 0.8430756584362139,
+      "numax_cat": 134.92,
+      "dnu_cat": 11.35,
+      "teff": 4703.0,
+      "numax_net": 127.41807656885146,
+      "dnu_net": 10.492273245019694,
+      "dnu_rel_sigma": 0.08059232305568864,
+      "numax_rel_sigma": 0.06781905874938765,
+      "dnu_in68": true,
+      "dnu_in95": true,
+      "abstain": false,
+      "abstain_reasons": [],
+      "calibrated": true,
+      "numax_base": 131.5,
+      "dnu_base": 12.918272722194198,
+      "mass_cat_scaling": 1.2274404353126565,
+      "mass_net": 1.4156948125297382,
+      "radius_cat_scaling": 5.581785378162501,
+      "radius_net": 6.168511586151164
+    },
+    {
+      "tic": 262576911,
+      "hd": 63644,
+      "tmag": 8.1,
+      "sector": 27,
+      "span_days": 22.312506649919552,
+      "duty_cycle": 0.718960390946502,
+      "numax_cat": 178.5,
+      "dnu_cat": 13.89,
+      "teff": 5050.0,
+      "numax_net": 179.54945195370456,
+      "dnu_net": 13.465922941868318,
+      "dnu_rel_sigma": 0.03080009935863215,
+      "numax_rel_sigma": 0.03249985191558391,
+      "dnu_in68": false,
+      "dnu_in95": true,
+      "abstain": false,
+      "abstain_reasons": [],
+      "calibrated": true,
+      "numax_base": 167.5,
+      "dnu_base": 13.767668088655643,
+      "mass_cat_scaling": 1.4100520752584949,
+      "mass_net": 1.6245654980081354,
+      "radius_cat_scaling": 5.109524111284856,
+      "radius_net": 5.468378384408875
+    },
+    {
+      "tic": 358156337,
+      "hd": 270669,
+      "tmag": 10.0,
+      "sector": 27,
+      "span_days": 23.907410195722942,
+      "duty_cycle": 0.8309668518518519,
+      "numax_cat": 209.05,
+      "dnu_cat": 15.75,
+      "teff": 4822.0,
+      "numax_net": 204.84424080123642,
+      "dnu_net": 15.252953685038166,
+      "dnu_rel_sigma": 0.07526599631514408,
+      "numax_rel_sigma": 0.06866545843639216,
+      "dnu_in68": true,
+      "dnu_in95": true,
+      "abstain": false,
+      "abstain_reasons": [],
+      "calibrated": true,
+      "numax_base": 119.5,
+      "dnu_base": 9.477183806685655,
+      "mass_cat_scaling": 1.2783845070623867,
+      "mass_net": 1.3673783022654307,
+      "radius_cat_scaling": 4.54782446373789,
+      "radius_net": 4.751497368132057
+    },
+    {
+      "tic": 300515532,
+      "hd": 60483,
+      "tmag": 8.2,
+      "sector": 1,
+      "span_days": 27.872139901364218,
+      "duty_cycle": 0.9520549176954732,
+      "numax_cat": 241.98,
+      "dnu_cat": 16.51,
+      "teff": 5178.0,
+      "numax_net": 181.78134531132505,
+      "dnu_net": 14.897051268615698,
+      "dnu_rel_sigma": 0.19378477414819884,
+      "numax_rel_sigma": 0.235454089501701,
+      "dnu_in68": true,
+      "dnu_in95": true,
+      "abstain": true,
+      "abstain_reasons": [
+        "dnu uncertainty 19.4% exceeds 10.0% threshold"
+      ],
+      "calibrated": true,
+      "numax_base": 240.5,
+      "dnu_base": 18.926493543351647,
+      "mass_cat_scaling": 1.8271979519234733,
+      "mass_net": 1.1686438167899194,
+      "radius_cat_scaling": 4.9644070508512455,
+      "radius_net": 4.580688360444946
+    }
+  ]
+}
